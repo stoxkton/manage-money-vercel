@@ -686,6 +686,74 @@
     .plus{width:44px;height:44px}
     .brow-name{font-size:18px}
   }
+
+  /* ===== Insights page (EveryDollar-style, same look) ===== */
+  .bottombar{gap:2px;padding-left:10px;padding-right:10px}
+  .navbtn{width:42px}
+  .bottom-bal strong{font-size:18px}
+  @media(max-width:400px){
+    .navbtn{width:37px}
+    .navbtn svg{width:23px;height:23px}
+    .bottom-bal strong{font-size:16px}
+    .bottom-bal small{font-size:10px}
+    .plus{width:44px;height:44px}
+  }
+  .ins-vs{margin-top:6px}
+  .ins-vs-row{margin-top:14px}
+  .ins-vs-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .ins-vs-name{font-size:17px;font-weight:740;letter-spacing:-.03em}
+  .ins-vs-amt{font-size:24px;font-weight:800;letter-spacing:-.045em;white-space:nowrap}
+  .ins-track{height:16px;border:1.5px solid #111;border-radius:999px;overflow:hidden;background:#dedede;margin-top:7px}
+  .ins-track i{display:block;height:100%;width:0;border-radius:999px;transition:width .45s ease}
+  .ins-track .fill-in{background:#080808}
+  .ins-track .fill-out{background:repeating-linear-gradient(45deg,#0a0a0a 0 7px,#9a9a9a 7px 14px)}
+  .ins-track .fill-grey{background:#8f8f8f}
+  .ins-note{font-size:14px;line-height:1.5;color:#333;font-weight:550;margin:14px 0 4px;position:relative;z-index:1}
+  .ins-note b{color:#000}
+  .ins-src{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;position:relative;z-index:1}
+  .ins-cat{
+    width:100%;display:block;text-align:left;border:1.5px solid #151515;border-radius:16px;
+    background:#dedede;color:#111;padding:14px;margin-top:8px;
+  }
+  .ins-cat:active{background:#d4d4d4}
+  .ins-cat-top{display:flex;align-items:baseline;gap:10px}
+  .ins-cat-name{flex:1;min-width:0;font-size:19px;font-weight:760;letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ins-cat-pct{background:#c7c7c7;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:680;white-space:nowrap}
+  .ins-cat-amt{font-size:20px;font-weight:800;letter-spacing:-.04em;white-space:nowrap}
+  .ins-cat-meta{font-size:13px;color:#444;font-weight:550;margin-top:9px}
+  .ins-cat .bbar{margin-top:9px}
+  .ins-top{
+    background:#070707;color:#f2f2f2;border-radius:16px;padding:18px 16px 16px;
+    position:relative;overflow:hidden;margin-top:8px;
+  }
+  .ins-top .ghost{position:absolute;right:-40px;bottom:-70px;width:170px;height:170px;opacity:.22;pointer-events:none}
+  .ins-top small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#aaa;font-weight:750}
+  .ins-top-name{font-size:clamp(40px,11vw,56px);line-height:1.02;letter-spacing:-.055em;font-weight:820;position:relative;z-index:1;word-break:break-word}
+  .ins-top-sub{font-size:14.5px;line-height:1.5;color:#d8d8d8;font-weight:550;position:relative;z-index:1;max-width:44ch}
+  .ins-top-sub b{color:#fff}
+  .ins-cmp-row{
+    display:flex;align-items:center;gap:10px;padding:13px 2px;
+    border-bottom:1.5px solid #bdbdbd;position:relative;z-index:1;
+  }
+  .ins-cmp-row:last-of-type{border-bottom:0}
+  .ins-cmp-name{flex:1;min-width:0;font-size:16.5px;font-weight:740;letter-spacing:-.03em}
+  .ins-cmp-name span{display:block;font-size:12.5px;color:#555;font-weight:600;margin-top:2px;letter-spacing:0}
+  .ins-cmp-amt{font-size:19px;font-weight:800;letter-spacing:-.04em;white-space:nowrap;text-align:right}
+  .ins-delta{font-size:13px;font-weight:720;white-space:nowrap;background:#c7c7c7;border-radius:999px;padding:5px 10px;min-width:74px;text-align:center}
+  .ins-delta.bad{background:#0a0a0a;color:#f2f2f2}
+  .ins-tip{
+    display:flex;gap:13px;border:1.5px solid #151515;border-radius:16px;background:#dedede;
+    padding:15px 14px;margin-top:8px;align-items:flex-start;
+  }
+  .ins-tip-num{
+    flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:#070707;color:#f2f2f2;
+    display:grid;place-items:center;font-size:16px;font-weight:800;
+  }
+  .ins-tip-body{min-width:0}
+  .ins-tip-title{font-size:17.5px;font-weight:780;letter-spacing:-.035em;line-height:1.15}
+  .ins-tip-text{font-size:14px;line-height:1.5;color:#333;font-weight:550;margin-top:5px}
+  .ins-tip-text b{color:#000}
+  .ins-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:14px}
 </style>
 </head>
 <body>
@@ -827,8 +895,23 @@
         <button class="ghostbtn" id="starterBtn">starter split</button>
         <button class="ghostbtn" id="copyMonthBtn">copy last month</button>
       </div>
+      <div class="ins-actions" style="grid-template-columns:1fr">
+        <button class="ghostbtn" id="budgetInsights">see insights →</button>
+      </div>
       <p class="budget-note" id="budgetNote">Tap a planned amount to change it. Tap + on a row to log spending there. Spent counts the money out you log this month — Supplies counts Shoe supplies, and Transport &amp; School count as Other.</p>
     </section>
+  </div>
+</div>
+
+<div class="page" id="insightsPage" hidden aria-label="Insights">
+  <div class="page-shell">
+    <h2 class="page-title">Insights</h2>
+    <div class="monthrow">
+      <button class="monthbtn" id="insPrev" aria-label="Previous month">‹</button>
+      <div class="monthlabel" id="insMonthLabel">Month</div>
+      <button class="monthbtn" id="insNext" aria-label="Next month">›</button>
+    </div>
+    <div id="insightsBody"></div>
   </div>
 </div>
 
@@ -841,6 +924,9 @@
   </button>
   <button class="navbtn" id="navBudget" aria-label="Budget">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5Z"/><path d="M15.5 12h.01" stroke-width="2.6"/><path d="M20 10h-4.5a2 2 0 0 0 0 4H20"/></svg>
+  </button>
+  <button class="navbtn" id="navInsights" aria-label="Insights">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1 2.1h-5c0-.9-.3-1.6-1-2.1A6 6 0 0 1 12 3Z"/><path d="M9.5 19h5"/><path d="M10.5 21.5h3"/></svg>
   </button>
   <div class="bottom-bal"><small>Balance</small><strong id="bottomBal">$0.00</strong></div>
   <button class="navbtn" id="navSearch" aria-label="Search">
@@ -939,6 +1025,7 @@
   var planKey = null; // "income" or a budget category
   var _now = new Date();
   var budgetY = _now.getFullYear(), budgetM = _now.getMonth(); // 0-11
+  var insY = _now.getFullYear(), insM = _now.getMonth(); // insights month
 
   function load(){
     try{
@@ -1100,6 +1187,7 @@
     }
     renderSearch();
     renderBudget();
+    renderInsights();
     if(currentDetail && !$("detail").hidden) renderDetail();
   }
 
@@ -1204,12 +1292,249 @@
     setTimeout(function(){ $("planAmount").focus(); $("planAmount").select(); },320);
   }
 
+  /* ---------- insights (EveryDollar-style) ---------- */
+  function monthData(y,m){
+    var key = monthKey(y,m);
+    var d = {key:key, inn:0, out:0, net:0, entries:0, inCats:{}, outCats:{}, inCount:{}, outCount:{}, days:{}};
+    state.tx.forEach(function(x){
+      if(String(x.date).slice(0,7) !== key) return;
+      d.entries++;
+      d.days[x.date] = true;
+      if(x.type === "in"){
+        d.inn += x.amount;
+        d.inCats[x.category] = (d.inCats[x.category]||0) + x.amount;
+        d.inCount[x.category] = (d.inCount[x.category]||0) + 1;
+      }else{
+        d.out += x.amount;
+        d.outCats[x.category] = (d.outCats[x.category]||0) + x.amount;
+        d.outCount[x.category] = (d.outCount[x.category]||0) + 1;
+      }
+    });
+    d.net = d.inn - d.out;
+    return d;
+  }
+  function pctOf(part, whole){ return whole > 0 ? Math.round(part/whole*100) : 0; }
+  function sortedCats(map){
+    return Object.keys(map).sort(function(a,b){ return map[b]-map[a]; });
+  }
+  function deltaPill(cur, prev, lowerBetter){
+    var diff = cur - prev, bad = lowerBetter ? diff > 0 : diff < 0;
+    var text;
+    if(diff === 0) text = "same";
+    else if(prev === 0) text = (diff > 0 ? "↑ " : "↓ ") + money(Math.abs(diff));
+    else text = (diff > 0 ? "↑ " : "↓ ") + Math.abs(Math.round(diff/Math.abs(prev)*100)) + "%";
+    return '<span class="ins-delta'+(bad && diff !== 0 ? " bad" : "")+'">'+text+'</span>';
+  }
+  function renderInsights(){
+    var body = $("insightsBody");
+    if(!body) return;
+    var now = new Date();
+    var isCurrent = insY === now.getFullYear() && insM === now.getMonth();
+    $("insMonthLabel").textContent = new Date(insY,insM,1)
+      .toLocaleDateString("en-US",{month:"long",year:"numeric"});
+    $("insNext").style.opacity = isCurrent ? ".35" : "1";
+
+    var d = monthData(insY,insM);
+    var py = insY, pm = insM-1; if(pm < 0){ pm = 11; py--; }
+    var prev = monthData(py,pm);
+    var prevName = new Date(py,pm,1).toLocaleDateString("en-US",{month:"long"});
+    var thisName = new Date(insY,insM,1).toLocaleDateString("en-US",{month:"long"});
+    var t = totals();
+    var saved = d.outCats["Save"] || 0;
+    var outCats = sortedCats(d.outCats);
+    var inCats = sortedCats(d.inCats);
+    var topCat = outCats.length ? outCats[0] : null;
+    var topAmt = topCat ? d.outCats[topCat] : 0;
+    var ghost = '<svg class="ghost" viewBox="0 0 200 200" aria-hidden="true"><path fill="none" stroke="#eee" stroke-width="2" d="M100 0 C101 32 105 68 112 84 C132 76 162 60 192 50 C160 66 134 90 124 106 C108 118 103 150 100 200 C96 166 92 140 88 118 C62 126 34 140 8 152 C36 132 56 112 74 100 C54 84 32 66 8 50 C40 60 70 76 88 84 C94 56 97 28 100 0 Z"/></svg>';
+
+    /* summary */
+    var sumLabel = d.net < 0 ? "Over this month" : "Left this month";
+    var sumSub;
+    if(d.entries === 0){
+      sumSub = "Nothing logged in "+thisName+" yet. Add money in or out and your insights build themselves.";
+    }else if(d.inn > 0){
+      sumSub = money(d.inn)+" came in, "+money(d.out)+" went out — you spent "+pctOf(d.out,d.inn)+"% of what you made"+
+        (saved ? ", including "+money(saved)+" put into Save." : ".");
+    }else{
+      sumSub = money(d.out)+" went out with no money in logged. Log what you earn too, so the picture is honest.";
+    }
+    var html = '<div class="leftcard">'+ghost+'<small>'+sumLabel+'</small>'+
+      '<div class="leftbig">'+money(d.net)+'</div><div class="leftsub">'+esc(sumSub)+'</div></div>';
+
+    /* income vs out */
+    var vsMax = Math.max(d.inn, d.out, 1);
+    html += '<section aria-label="Income versus spending"><div class="sechead"><h2>Income vs out</h2>'+
+      '<span class="note">'+esc(thisName)+'</span></div><div class="panel"><div class="ins-vs">'+
+      '<div class="ins-vs-row"><div class="ins-vs-top"><span class="ins-vs-name">Money in</span>'+
+      '<span class="ins-vs-amt">'+money(d.inn)+'</span></div>'+
+      '<div class="ins-track" aria-hidden="true"><i class="fill-in" style="width:'+Math.round(d.inn/vsMax*100)+'%"></i></div></div>'+
+      '<div class="ins-vs-row"><div class="ins-vs-top"><span class="ins-vs-name">Money out</span>'+
+      '<span class="ins-vs-amt">'+money(d.out)+'</span></div>'+
+      '<div class="ins-track" aria-hidden="true"><i class="fill-out" style="width:'+Math.round(d.out/vsMax*100)+'%"></i></div></div>'+
+      '</div>';
+    if(inCats.length){
+      html += '<p class="ins-note">Where it came from:</p><div class="ins-src">'+
+        inCats.map(function(c){
+          return '<span class="catpill">'+esc(c)+' · '+money(d.inCats[c])+' ('+pctOf(d.inCats[c],d.inn)+'%)</span>';
+        }).join("")+'</div>';
+    }else if(d.entries){
+      html += '<p class="ins-note">No income logged this month yet.</p>';
+    }
+    html += '</div></section>';
+
+    /* spending by category */
+    html += '<section aria-label="Spending by category"><div class="sechead"><h2>Spending</h2>'+
+      '<span class="note">by category · tap to see entries</span></div>';
+    if(!outCats.length){
+      html += '<div class="empty"><div class="e-big">No spending yet.</div>'+
+        '<p>When money goes out, this shows exactly where it went — Food, Fun, supplies, all of it.</p></div>';
+    }else{
+      html += outCats.map(function(c){
+        var amt = d.outCats[c], n = d.outCount[c];
+        return '<button class="ins-cat" data-inscat="'+esc(c)+'" aria-label="See '+esc(c)+' entries">'+
+          '<span class="ins-cat-top"><span class="ins-cat-name">'+esc(c)+'</span>'+
+          '<span class="ins-cat-pct">'+pctOf(amt,d.out)+'% of out</span>'+
+          '<span class="ins-cat-amt">'+money(amt)+'</span></span>'+
+          '<span class="bbar" style="display:block" aria-hidden="true"><i style="width:'+Math.round(amt/topAmt*100)+'%"></i></span>'+
+          '<span class="ins-cat-meta" style="display:block">'+n+(n===1?" entry":" entries")+' · avg '+money(amt/n)+' each</span></button>';
+      }).join("");
+    }
+    html += '</section>';
+
+    /* top category */
+    html += '<section aria-label="Top category"><div class="sechead"><h2>Top category</h2>'+
+      '<span class="note">biggest money out</span></div>';
+    if(topCat){
+      var tn = d.outCount[topCat];
+      html += '<div class="ins-top">'+ghost+'<small>Most went to</small>'+
+        '<div class="ins-top-name">'+esc(topCat)+'</div>'+
+        '<div class="ins-top-sub"><b>'+money(topAmt)+'</b> — '+pctOf(topAmt,d.out)+'% of everything that went out, across '+
+        tn+(tn===1?" entry":" entries")+' (avg '+money(topAmt/tn)+' each). '+
+        (topCat === "Save"
+          ? "That is the best kind of top category."
+          : "Trimming it by a quarter would free up <b>"+money(topAmt/4)+"</b>.")+'</div></div>';
+    }else{
+      html += '<div class="empty"><div class="e-big">Nothing yet.</div>'+
+        '<p>Your biggest spending category will show up here.</p></div>';
+    }
+    html += '</section>';
+
+    /* month compare */
+    var cmpMax = Math.max(d.out, prev.out, 1);
+    html += '<section aria-label="Month comparison"><div class="sechead"><h2>Vs last month</h2>'+
+      '<span class="note">'+esc(thisName)+' vs '+esc(prevName)+'</span></div><div class="panel">'+
+      '<div class="ins-cmp-row"><div class="ins-cmp-name">Money in<span>'+esc(prevName)+': '+money(prev.inn)+'</span></div>'+
+      '<div class="ins-cmp-amt">'+money(d.inn)+'</div>'+deltaPill(d.inn,prev.inn,false)+'</div>'+
+      '<div class="ins-cmp-row"><div class="ins-cmp-name">Money out<span>'+esc(prevName)+': '+money(prev.out)+'</span></div>'+
+      '<div class="ins-cmp-amt">'+money(d.out)+'</div>'+deltaPill(d.out,prev.out,true)+'</div>'+
+      '<div class="ins-cmp-row"><div class="ins-cmp-name">Left over<span>'+esc(prevName)+': '+money(prev.net)+'</span></div>'+
+      '<div class="ins-cmp-amt">'+money(d.net)+'</div>'+deltaPill(d.net,prev.net,false)+'</div>'+
+      '<div class="ins-vs">'+
+      '<div class="ins-vs-row"><div class="ins-vs-top"><span class="ins-vs-name">'+esc(thisName)+' out</span>'+
+      '<span class="ins-vs-amt">'+money(d.out)+'</span></div>'+
+      '<div class="ins-track" aria-hidden="true"><i class="fill-out" style="width:'+Math.round(d.out/cmpMax*100)+'%"></i></div></div>'+
+      '<div class="ins-vs-row"><div class="ins-vs-top"><span class="ins-vs-name">'+esc(prevName)+' out</span>'+
+      '<span class="ins-vs-amt">'+money(prev.out)+'</span></div>'+
+      '<div class="ins-track" aria-hidden="true"><i class="fill-grey" style="width:'+Math.round(prev.out/cmpMax*100)+'%"></i></div></div>'+
+      '</div>'+
+      (prev.entries === 0 && d.entries > 0
+        ? '<p class="ins-note">Nothing was logged in '+esc(prevName)+', so this is your first real month to compare against next time.</p>'
+        : "")+
+      '</div></section>';
+
+    /* tips */
+    var tips = [];
+    if(d.entries === 0){
+      tips.push(["Log the first dollar","A job, a gift, a snack — log it the day it happens. Insights only work when the entries are real."]);
+      tips.push(["Give every dollar a job","Open Budget, plan what you will make, and split it across Save, Give, Supplies, Food, Fun, and Other until left to budget hits $0."]);
+      tips.push(["Save first, not last","When money comes in, move some to Save before spending. Even "+money(Math.max(1,Math.round(state.goal/10)))+" at a time builds toward your "+money(state.goal)+" goal."]);
+    }else{
+      if(d.inn > 0 && d.out > d.inn){
+        tips.push(["Spending beat income","You are <b>"+money(d.out-d.inn)+"</b> over what came in. Earning that much more — or cutting "+esc(topCat||"spending")+" — gets you back to even."]);
+      }else if(d.inn === 0 && d.out > 0){
+        tips.push(["Money out, none in","Log what you earn too — jobs, gifts, selling. Without income logged, you cannot tell if you are ahead."]);
+      }else if(d.inn > 0){
+        var held = d.net + saved;
+        tips.push(["You are ahead this month","You held onto <b>"+money(held)+"</b> of "+money(d.inn)+" — "+pctOf(held,d.inn)+"% of what came in"+
+          (saved ? " ("+money(d.net)+" left over plus "+money(saved)+" in Save)" : "")+". Keep that gap growing."]);
+      }
+      if(topCat && topCat !== "Save" && pctOf(topAmt,d.out) >= 40){
+        tips.push(["Watch "+topCat,esc(topCat)+" is <b>"+pctOf(topAmt,d.out)+"%</b> of all money out. Cutting it by a quarter frees <b>"+money(topAmt/4)+"</b> for Save or your goal."]);
+      }
+      if(d.inn > 0 && saved === 0){
+        tips.push(["No Save yet","Move <b>"+money(Math.round(d.inn*0.10))+"</b> (10% of what came in) to Save first next time money lands — before Food or Fun get a vote."]);
+      }else if(d.inn > 0 && saved/d.inn < 0.10){
+        tips.push(["Bump Save up","Save is "+pctOf(saved,d.inn)+"% of income so far. Getting to 10% means <b>"+money(Math.round(d.inn*0.10))+"</b> set aside."]);
+      }else if(d.inn > 0 && saved/d.inn >= 0.20){
+        tips.push(["Save is strong","You put <b>"+pctOf(saved,d.inn)+"%</b> of income into Save. That is how the goal gets hit."]);
+      }
+      var b = budgetFor(monthKey(insY,insM));
+      var spentB = {}, plannedTotal = 0, spentTotal = 0, worstOver = null, worstAmt = 0;
+      BUDGET_CATS.forEach(function(c){ spentB[c] = 0; plannedTotal += (+b.plans[c]||0); });
+      Object.keys(d.outCats).forEach(function(c){
+        spentB[budgetCatOf(c)] += d.outCats[c]; spentTotal += d.outCats[c];
+      });
+      BUDGET_CATS.forEach(function(c){
+        var over = spentB[c] - (+b.plans[c]||0);
+        if((+b.plans[c]||0) > 0 && over > worstAmt){ worstAmt = over; worstOver = c; }
+      });
+      if(worstOver){
+        tips.push(["Over plan on "+worstOver,"Planned "+money(+b.plans[worstOver]||0)+", spent <b>"+money(spentB[worstOver])+"</b> — "+money(worstAmt)+" over. Move plan money from a category with room, or ease off here."]);
+      }else if(!(b.income > 0) && plannedTotal === 0){
+        tips.push(["No budget plan yet","Open Budget and plan "+esc(thisName)+" — what you will make, then where it goes. Insights tell you what happened; the budget decides before it happens."]);
+      }else if(plannedTotal > 0 && spentTotal <= plannedTotal){
+        tips.push(["Inside your plan","Spent <b>"+money(spentTotal)+"</b> of "+money(plannedTotal)+" planned. Every category is holding — nice."]);
+      }
+      if(isCurrent && d.out > 0 && now.getDate() >= 5){
+        var daysInMonth = new Date(insY,insM+1,0).getDate();
+        var projected = d.out/now.getDate()*daysInMonth;
+        if(d.inn > 0 && projected > d.inn){
+          tips.push(["Pace check","At "+money(d.out/now.getDate())+" a day out, "+esc(thisName)+" is heading for about <b>"+money(Math.round(projected))+"</b> — more than the "+money(d.inn)+" in so far. A job or a quieter week fixes the pace."]);
+        }
+      }
+      if(t.bal < state.goal){
+        tips.push([money(state.goal-Math.max(0,t.bal))+" to your goal","Balance is "+money(Math.max(0,t.bal))+" of "+money(state.goal)+". One or two more jobs logged could close it."]);
+      }else{
+        tips.push(["Goal hit","Balance passed your "+money(state.goal)+" goal. Set a bigger one from the Savings goal card."]);
+      }
+      if(tips.length < 3){
+        var loggedDays = Object.keys(d.days).length;
+        tips.push(["Keep logging same-day","You logged on "+loggedDays+(loggedDays===1?" day":" days")+" this month. Same-day entries keep every number here honest."]);
+      }
+    }
+    tips = tips.slice(0,4);
+    html += '<section aria-label="Tips"><div class="sechead"><h2>Tips</h2>'+
+      '<span class="note">from your numbers</span></div>'+
+      tips.map(function(tip,i){
+        return '<div class="ins-tip"><span class="ins-tip-num">'+(i+1)+'</span>'+
+          '<div class="ins-tip-body"><div class="ins-tip-title">'+esc(tip[0])+'</div>'+
+          '<div class="ins-tip-text">'+tip[1]+'</div></div></div>';
+      }).join("")+
+      '<div class="ins-actions"><button class="ghostbtn" data-insact="add">add money</button>'+
+      '<button class="ghostbtn" data-insact="budget">open budget</button></div></section>';
+
+    body.innerHTML = html;
+    Array.prototype.forEach.call(body.querySelectorAll("[data-inscat]"),function(btn){
+      btn.addEventListener("click",function(){
+        $("searchInput").value = btn.getAttribute("data-inscat");
+        renderSearch();
+        showPage("search");
+      });
+    });
+    Array.prototype.forEach.call(body.querySelectorAll("[data-insact]"),function(btn){
+      btn.addEventListener("click",function(){
+        if(btn.getAttribute("data-insact") === "add") openAdd();
+        else { budgetY = insY; budgetM = insM; renderBudget(); showPage("budget"); }
+      });
+    });
+  }
+
   /* ---------- pages: home / stats / search ---------- */
   var currentPage = "home";
   var pageTimers = {};
   function showPage(name, scrollId){
     currentPage = name;
-    [["stats","statsPage"],["search","searchPage"],["budget","budgetPage"]].forEach(function(p){
+    [["stats","statsPage"],["search","searchPage"],["budget","budgetPage"],["insights","insightsPage"]].forEach(function(p){
       var el = $(p[1]);
       if(p[0] === name){
         if(pageTimers[p[0]]){ clearTimeout(pageTimers[p[0]]); pageTimers[p[0]] = null; }
@@ -1222,7 +1547,7 @@
         })(el, p[0]);
       }
     });
-    [["home","navHome"],["stats","navStats"],["search","navSearch"],["budget","navBudget"]].forEach(function(p){
+    [["home","navHome"],["stats","navStats"],["search","navSearch"],["budget","navBudget"],["insights","navInsights"]].forEach(function(p){
       if(p[0] === name) $(p[1]).setAttribute("aria-current","page");
       else $(p[1]).removeAttribute("aria-current");
     });
@@ -1530,7 +1855,19 @@
   $("navStats").addEventListener("click",function(){ showPage("stats"); });
   $("navSearch").addEventListener("click",function(){ showPage("search"); });
   $("navBudget").addEventListener("click",function(){ showPage("budget"); });
+  $("navInsights").addEventListener("click",function(){ showPage("insights"); });
+  $("insPrev").addEventListener("click",function(){
+    insM--; if(insM<0){ insM=11; insY--; } renderInsights();
+  });
+  $("insNext").addEventListener("click",function(){
+    var n=new Date();
+    if(insY===n.getFullYear() && insM===n.getMonth()) return;
+    insM++; if(insM>11){ insM=0; insY++; } renderInsights();
+  });
   $("homeBudget").addEventListener("click",function(){ showPage("budget"); });
+  $("budgetInsights").addEventListener("click",function(){
+    insY=budgetY; insM=budgetM; renderInsights(); showPage("insights");
+  });
   $("incomePlanBtn").addEventListener("click",function(){ openPlan("income"); });
   $("monthPrev").addEventListener("click",function(){
     budgetM--; if(budgetM<0){ budgetM=11; budgetY--; } renderBudget();
