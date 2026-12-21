@@ -5,12 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#dedede" />
-<script>(function(){try{var t=localStorage.getItem("manage-money-theme");if(t!=="light"&&t!=="dark")t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#151515":"#dedede");}catch(e){document.documentElement.setAttribute("data-theme","light");}try{if(!window.matchMedia||!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("splash-on");}catch(e){}})();</script>
+<script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      const target = params.get("hatch_target");
+      if (target === "tv" || target === "charm" || target === "display_glasses") root.dataset.hatchTarget = target;
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+  </script>
+<script>(function(){var widget=document.documentElement.dataset.hatchView==="widget";try{var t=widget?null:localStorage.getItem("manage-money-theme");if(t!=="light"&&t!=="dark")t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#151515":"#dedede");}catch(e){document.documentElement.setAttribute("data-theme","light");}try{if(!widget&&(!window.matchMedia||!matchMedia("(prefers-reduced-motion: reduce)").matches))document.documentElement.classList.add("splash-on");}catch(e){}})();</script>
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20200%27%3E%3Crect%20width%3D%27200%27%20height%3D%27200%27%20fill%3D%27%23dedede%27%2F%3E%3Cpath%20fill%3D%27%23070707%27%20d%3D%27M100%200%20C101%2032%20105%2068%20112%2084%20C132%2076%20162%2060%20192%2050%20C160%2066%20134%2090%20124%20106%20C108%20118%20103%20150%20100%20200%20C96%20166%2092%20140%2088%20118%20C62%20126%2034%20140%208%20152%20C36%20132%2056%20112%2074%20100%20C54%2084%2032%2066%208%2050%20C40%2060%2070%2076%2088%2084%20C94%2056%2097%2028%20100%200%20Z%27%2F%3E%3C%2Fsvg%3E" />
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20200%27%3E%3Crect%20width%3D%27200%27%20height%3D%27200%27%20fill%3D%27%23dedede%27%2F%3E%3Cpath%20fill%3D%27%23070707%27%20d%3D%27M100%200%20C101%2032%20105%2068%20112%2084%20C132%2076%20162%2060%20192%2050%20C160%2066%20134%2090%20124%20106%20C108%20118%20103%20150%20100%20200%20C96%20166%2092%20140%2088%20118%20C62%20126%2034%20140%208%20152%20C36%20132%2056%20112%2074%20100%20C54%2084%2032%2066%208%2050%20C40%2060%2070%2076%2088%2084%20C94%2056%2097%2028%20100%200%20Z%27%2F%3E%3C%2Fsvg%3E" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20200%27%3E%3Cpath%20fill%3D%27%23070707%27%20d%3D%27M100%200%20C101%2032%20105%2068%20112%2084%20C132%2076%20162%2060%20192%2050%20C160%2066%20134%2090%20124%20106%20C108%20118%20103%20150%20100%20200%20C96%20166%2092%20140%2088%20118%20C62%20126%2034%20140%208%20152%20C36%20132%2056%20112%2074%20100%20C54%2084%2032%2066%208%2050%20C40%2060%2070%2076%2088%2084%20C94%2056%2097%2028%20100%200%20Z%27%2F%3E%3C%2Fsvg%3E" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20200%27%3E%3Cpath%20fill%3D%27%23070707%27%20d%3D%27M100%200%20C101%2032%20105%2068%20112%2084%20C132%2076%20162%2060%20192%2050%20C160%2066%20134%2090%20124%20106%20C108%20118%20103%20150%20100%20200%20C96%20166%2092%20140%2088%20118%20C62%20126%2034%20140%208%20152%20C36%20132%2056%20112%2074%20100%20C54%2084%2032%2066%208%2050%20C40%2060%2070%2076%2088%2084%20C94%2056%2097%2028%20100%200%20Z%27%2F%3E%3C%2Fsvg%3E" />
 <title>Manage Money</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -155,6 +174,7 @@
   .danger{border-color:#111}
   .danger.armed{background:#080808;color:#fff}
   .err{color:#7a1000;font-weight:700;font-size:14px;min-height:20px;margin-top:10px}
+
   @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
   /* ===== layer effect: stacked offset cards, blurred side shapes, raised shadows ===== */
   :root{--sy:0;--mx:0;--my:0}
@@ -1135,6 +1155,157 @@
   html.splash-done .sparkle{animation:none;opacity:1}
   html.splash-done .gridwrap{opacity:1}
 
+  /* ===== widget: large quick-track glance =====
+     One glance: balance first, then this week, the savings goal,
+     and the latest entries. Tapping opens Manage Money to log.
+     Sizes drop detail, never shrink the balance away. */
+  .widget{display:none}
+  html[data-hatch-view="widget"],html[data-hatch-view="widget"] body{
+    position:static;width:100%;height:100%;overflow:hidden;background:transparent;
+  }
+  html[data-hatch-view="widget"] body{padding:0;touch-action:none}
+  html[data-hatch-view="widget"] .shell,
+  html[data-hatch-view="widget"] .themebtn,
+  html[data-hatch-view="widget"] .page,
+  html[data-hatch-view="widget"] .bottombar,
+  html[data-hatch-view="widget"] .detail,
+  html[data-hatch-view="widget"] .scrim,
+  html[data-hatch-view="widget"] .sheet,
+  html[data-hatch-view="widget"] .viewer,
+  html[data-hatch-view="widget"] .splash{display:none!important}
+  html[data-hatch-view="widget"] .widget{
+    display:flex;flex-direction:column;position:fixed;inset:0;
+    background:#dedede;color:#0a0a0a;overflow:hidden;
+    padding:24px;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  }
+  html[data-theme="dark"][data-hatch-view="widget"] .widget{background:#151515;color:#f2f2f2}
+  .w-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .w-name{font-size:16px;line-height:22px;font-weight:750;letter-spacing:-.03em;white-space:nowrap}
+  .w-star{width:26px;height:26px;flex:0 0 auto}
+  .w-star path{fill:#070707}
+  html[data-theme="dark"] .w-star path{fill:#f2f2f2}
+  .w-label{font-size:11px;line-height:13px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:#555;margin-top:9px}
+  html[data-theme="dark"] .w-label{color:#9a9a9a}
+  .w-balance{font-size:min(48px,13.5vw);line-height:52px;font-weight:820;letter-spacing:-.055em;white-space:nowrap;margin-top:2px}
+  .w-week{font-size:14px;line-height:20px;font-weight:600;color:#333;margin-top:2px;white-space:nowrap}
+  .w-week b{color:#0a0a0a;font-weight:800}
+  html[data-theme="dark"] .w-week{color:#b5b5b5}
+  html[data-theme="dark"] .w-week b{color:#fff}
+  .w-goal{margin-top:11px}
+  .w-goal-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .w-goal-name{font-size:14px;line-height:20px;font-weight:720;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .w-goal-amt{font-size:13px;line-height:18px;font-weight:650;color:#444;white-space:nowrap}
+  html[data-theme="dark"] .w-goal-amt{color:#b5b5b5}
+  .w-bar{height:9px;border:1.5px solid #111;border-radius:999px;overflow:hidden;margin-top:7px;background:transparent}
+  .w-bar i{display:block;height:100%;width:0;background:#0a0a0a;border-radius:999px}
+  html[data-theme="dark"] .w-bar{border-color:#dcdcdc}
+  html[data-theme="dark"] .w-bar i{background:#f2f2f2}
+  .w-recent{margin-top:11px;min-height:0}
+  .w-row{display:flex;align-items:center;gap:10px;padding:5px 0;border-top:1.5px solid #bcbcbc}
+  html[data-theme="dark"] .w-row{border-top-color:#333}
+  .w-dot{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:800}
+  .w-dot.in{background:#070707;color:#f2f2f2}
+  .w-dot.out{border:1.5px solid #111;color:#0a0a0a}
+  html[data-theme="dark"] .w-dot.in{background:#f2f2f2;color:#0a0a0a}
+  html[data-theme="dark"] .w-dot.out{border-color:#dcdcdc;color:#f2f2f2}
+  .w-row-name{flex:1;min-width:0;font-size:14px;line-height:20px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .w-row-name span{font-size:12px;line-height:16px;font-weight:550;color:#555;margin-left:6px}
+  html[data-theme="dark"] .w-row-name span{color:#9a9a9a}
+  .w-row-amt{font-size:15px;line-height:20px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+  .w-empty{font-size:14px;line-height:20px;font-weight:600;color:#444;padding-top:8px}
+  html[data-theme="dark"] .w-empty{color:#b5b5b5}
+  .w-foot{
+    margin-top:auto;padding-top:9px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    font-size:14px;line-height:20px;font-weight:750;letter-spacing:-.02em;
+  }
+  .w-foot .w-plus{
+    flex:0 0 auto;width:29px;height:29px;border-radius:50%;background:#070707;color:#f2f2f2;
+    display:grid;place-items:center;font-size:22px;font-weight:500;line-height:1;
+  }
+  html[data-theme="dark"] .w-foot .w-plus{background:#f2f2f2;color:#0a0a0a}
+  .w-job{font-size:13px;line-height:18px;font-weight:600;color:#444}
+  html[data-theme="dark"] .w-job{color:#b5b5b5}
+  /* medium: balance + week + goal, no recent list */
+  html[data-hatch-size="medium"] .w-recent{display:none}
+  html[data-hatch-size="medium"] .w-balance{font-size:40px;line-height:44px}
+  html[data-hatch-size="medium"] .w-label{margin-top:8px}
+  html[data-hatch-size="medium"] .w-goal{margin-top:10px}
+  html[data-hatch-size="medium"] .w-foot{display:none}
+  /* small + watch: balance and the week only */
+  html[data-hatch-size="small"] .widget,
+  html[data-hatch-size="watch"] .widget,
+  html[data-hatch-size="watch_round"] .widget{padding:20px}
+  html[data-hatch-size="small"] .w-goal,
+  html[data-hatch-size="small"] .w-recent,
+  html[data-hatch-size="small"] .w-foot,
+  html[data-hatch-size="watch"] .w-goal,
+  html[data-hatch-size="watch"] .w-recent,
+  html[data-hatch-size="watch"] .w-foot,
+  html[data-hatch-size="watch_round"] .w-goal,
+  html[data-hatch-size="watch_round"] .w-recent,
+  html[data-hatch-size="watch_round"] .w-foot{display:none}
+  html[data-hatch-size="small"] .w-balance,
+  html[data-hatch-size="watch"] .w-balance,
+  html[data-hatch-size="watch_round"] .w-balance{font-size:30px;line-height:34px;font-weight:800}
+  html[data-hatch-size="small"] .w-label,
+  html[data-hatch-size="watch"] .w-label,
+  html[data-hatch-size="watch_round"] .w-label{margin-top:10px}
+  html[data-hatch-size="watch"] .widget,
+  html[data-hatch-size="watch_round"] .widget{background:#000;color:#f2f2f2}
+  html[data-hatch-size="watch"] .w-star path,
+  html[data-hatch-size="watch_round"] .w-star path{fill:#f2f2f2}
+  html[data-hatch-size="watch"] .w-week,
+  html[data-hatch-size="watch_round"] .w-week{color:#b5b5b5}
+  html[data-hatch-size="watch"] .w-week b,
+  html[data-hatch-size="watch_round"] .w-week b{color:#fff}
+  html[data-hatch-size="watch_round"] .widget{padding:28px 24px;text-align:center;align-items:center}
+  html[data-hatch-size="watch_round"] .w-head{justify-content:center;gap:8px}
+  html[data-hatch-size="watch_round"] .w-week{text-align:center}
+  /* short boxes whatever the declared size: drop the list first */
+  @media(max-height:300px){
+    html[data-hatch-view="widget"] .w-recent{display:none}
+    html[data-hatch-view="widget"] .w-foot{display:none}
+  }
+  @media(max-height:200px){
+    html[data-hatch-view="widget"] .w-goal{display:none}
+    html[data-hatch-view="widget"] .w-balance{font-size:30px;line-height:34px}
+  }
+
+  /* size fixes: small keeps every line inside the box, medium
+     splits balance | goal so nothing is clipped or blank */
+  html[data-hatch-size="small"] .widget,
+  html[data-hatch-size="watch"] .widget{padding:24px}
+  html[data-hatch-size="small"] .w-name,
+  html[data-hatch-size="watch"] .w-name,
+  html[data-hatch-size="watch_round"] .w-name{font-size:14px;line-height:20px}
+  html[data-hatch-size="small"] .w-star,
+  html[data-hatch-size="watch"] .w-star,
+  html[data-hatch-size="watch_round"] .w-star{display:none}
+  html[data-hatch-size="small"] .w-week-pre,
+  html[data-hatch-size="watch"] .w-week-pre,
+  html[data-hatch-size="watch_round"] .w-week-pre{display:none}
+  html[data-hatch-size="small"] .w-week,
+  html[data-hatch-size="watch"] .w-week,
+  html[data-hatch-size="watch_round"] .w-week{font-size:13px;line-height:18px}
+  html[data-hatch-size="small"] .w-balance,
+  html[data-hatch-size="watch"] .w-balance,
+  html[data-hatch-size="watch_round"] .w-balance{font-size:min(30px,17vw);line-height:34px}
+  html[data-hatch-size="medium"] .widget{
+    display:grid;grid-template-columns:1.12fr .88fr;column-gap:22px;
+    grid-template-rows:auto auto auto auto;align-content:start;
+  }
+  html[data-hatch-size="medium"] .w-head{grid-column:1/-1;grid-row:1}
+  html[data-hatch-size="medium"] .w-label{grid-column:1;grid-row:2;margin-top:7px}
+  html[data-hatch-size="medium"] .w-balance{grid-column:1;grid-row:3;font-size:min(38px,11vw);line-height:42px}
+  html[data-hatch-size="medium"] .w-week{grid-column:1;grid-row:4}
+  html[data-hatch-size="medium"] .w-goal{
+    display:block;grid-column:2;grid-row:2/5;align-self:center;margin-top:0;min-width:0;
+  }
+  html[data-hatch-size="medium"] .w-goal-top{flex-direction:column;align-items:flex-start;gap:1px}
+  html[data-hatch-size="medium"] .w-goal-name{max-width:100%}
+  html[data-hatch-size="medium"] .w-recent,
+  html[data-hatch-size="medium"] .w-foot{display:none}
+
   @media(prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
   }
@@ -1144,6 +1315,31 @@
 <div class="splash" id="splash" aria-hidden="true">
   <svg class="splash-star" viewBox="0 0 200 200"><path d="M100 0 C101 32 105 68 112 84 C132 76 162 60 192 50 C160 66 134 90 124 106 C108 118 103 150 100 200 C96 166 92 140 88 118 C62 126 34 140 8 152 C36 132 56 112 74 100 C54 84 32 66 8 50 C40 60 70 76 88 84 C94 56 97 28 100 0 Z"/></svg>
 </div>
+<section class="widget" id="widget" aria-label="Manage Money widget">
+  <div class="w-head">
+    <div class="w-name">Manage money</div>
+    <svg class="w-star" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 0 C101 32 105 68 112 84 C132 76 162 60 192 50 C160 66 134 90 124 106 C108 118 103 150 100 200 C96 166 92 140 88 118 C62 126 34 140 8 152 C36 132 56 112 74 100 C54 84 32 66 8 50 C40 60 70 76 88 84 C94 56 97 28 100 0 Z"/></svg>
+  </div>
+  <div class="w-label">Balance</div>
+  <div class="w-balance" id="wBalance">$0.00</div>
+  <div class="w-week" id="wWeek">This week <b>$0</b> in · <b>$0</b> out</div>
+  <div class="w-goal">
+    <div class="w-goal-top">
+      <div class="w-goal-name" id="wGoalName">Savings goal</div>
+      <div class="w-goal-amt" id="wGoalAmt">$0 of $100</div>
+    </div>
+    <div class="w-bar" aria-hidden="true"><i id="wGoalBar"></i></div>
+  </div>
+  <div class="w-recent">
+    <div class="w-label" style="margin-top:0">Latest</div>
+    <div id="wRecent"></div>
+  </div>
+  <div class="w-foot">
+    <span>Tap to log money</span>
+    <span class="w-job" id="wJob"></span>
+    <span class="w-plus" aria-hidden="true">+</span>
+  </div>
+</section>
 <main class="shell" id="top">
   <h1><span>Manage</span><span>money</span></h1>
 
@@ -1552,6 +1748,28 @@
       '<span class="meta" style="display:block">'+esc(meta)+'</span></span>'+
       '<span class="amt">'+(x.type==="in"?"+":"−")+money(x.amount)+'</span></button>';
   }
+  function renderWidget(t, wIn, wOut, gt){
+    if(!$("wBalance")) return;
+    $("wBalance").textContent = money(t.bal,true);
+    $("wWeek").innerHTML = '<span class="w-week-pre">This week </span><b>'+money(wIn)+"</b> in · <b>"+money(wOut)+"</b> out";
+    $("wGoalName").textContent = gt.count>1 ? "Savings goals"
+      : gt.count===1 ? state.goals[0].name : "Savings goal";
+    $("wGoalAmt").textContent = gt.count===0 ? "tap to add one"
+      : money(gt.saved)+" of "+money(gt.target)+" · "+Math.floor(gt.pct)+"%";
+    $("wGoalBar").style.width = gt.pct+"%";
+    $("wJob").textContent = t.jobs ? "Job profit "+money(t.jobProfit) : "";
+    var latest = state.tx.slice().sort(function(a,b){
+      if(a.date!==b.date) return a.date<b.date?1:-1;
+      return ((b.seq||0)-(a.seq||0)) || (b.created-a.created);
+    }).slice(0,3);
+    $("wRecent").innerHTML = latest.length ? latest.map(function(x){
+      var title = x.note ? x.note : x.category;
+      var meta = (x.note ? x.category+" · " : "") + fmtDate(x.date);
+      return '<div class="w-row"><span class="w-dot '+x.type+'">'+(x.type==="in"?"+":"−")+'</span>'+
+        '<span class="w-row-name">'+esc(title)+'<span>'+esc(meta)+'</span></span>'+
+        '<span class="w-row-amt">'+(x.type==="in"?"+":"−")+money(x.amount)+'</span></div>';
+    }).join("") : '<div class="w-empty">Nothing logged yet — tap to add your first dollar.</div>';
+  }
   var lastBal = null;
   function render(){
     var t = totals(), days = last7();
@@ -1601,6 +1819,8 @@
       ? "No goal yet — tap to add one"
       : "<b>"+money(gt.saved)+"</b> of <b>"+money(gt.target)+"</b>"+
         (gt.done ? " — hit it." : " · "+money(gt.target-gt.saved)+" to go");
+
+    renderWidget(t, wIn, wOut, gt);
 
     // chart
     var max=0; days.forEach(function(d){max=Math.max(max,d.inn,d.out);});
@@ -2785,6 +3005,9 @@
   if(window.matchMedia){
     var mq = matchMedia("(prefers-color-scheme: dark)");
     var onScheme = function(e){
+      if(document.documentElement.dataset.hatchView === "widget"){
+        applyTheme(e.matches ? "dark" : "light", false); return;
+      }
       var saved = null;
       try{ saved = localStorage.getItem(THEME_KEY); }catch(err){}
       if(saved !== "light" && saved !== "dark") applyTheme(e.matches ? "dark" : "light", false);
