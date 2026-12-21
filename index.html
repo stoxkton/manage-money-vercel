@@ -472,11 +472,11 @@
   .eventcard .ghost{
     right:30px;bottom:-78px;width:185px;height:185px;opacity:.15;
   }
-  /* black calendar/search pill, flush bottom-left, overlapping the card */
+  /* black calendar pill, flush bottom-left, overlapping the card */
   .blackpill{
     position:absolute;left:0;bottom:-15px;z-index:3;height:54px;
     background:#070707;border-radius:16px;display:flex;align-items:center;
-    gap:4px;padding:0 12px;
+    justify-content:center;padding:0 14px;
   }
   .blackpill button,.blackpill a{
     background:none;border:0;color:#eee;width:44px;height:44px;padding:0;
@@ -519,7 +519,7 @@
   .sub{font-size:12.5px;line-height:1.3;margin-top:5px;position:relative;z-index:6}
   /* left-column small text wraps on the left, clear of the star */
   #balanceSub{max-width:64%}
-  #shoeSub{max-width:72%}
+  #jobSub{max-width:72%}
   /* right-column small text hugs the right edge, clear of the star,
      and wraps inside the card instead of spilling past its bottom */
   #weekSub,#goalSub{align-self:flex-end;text-align:right;max-width:100%}
@@ -584,7 +584,7 @@
      The shell is capped at the SMALL viewport height (100svh =
      Safari with its toolbars showing), so a height locked while
      the toolbar was collapsed can never push the Money check
-     card, calendar/search pill, or S circle under the bottom
+     card, calendar pill, or S circle under the bottom
      bar. Title, cards, add pill, and event card all size off
      svh too, so the whole home screen shrinks to fit instead
      of overflowing. Body matches the shell grey, so when the
@@ -652,11 +652,11 @@
         <div class="sub" id="weekSub">in <b>$0</b> · out <b>$0</b></div>
       </button>
 
-      <button class="card" id="shoeCard" aria-label="Shoe cleaning. Tap to open">
-        <h2>Shoe cleaning</h2>
-        <span class="pill" id="shoePill">profit</span>
-        <div class="big" id="shoeBig">$0</div>
-        <div class="sub" id="shoeSub">No jobs logged yet</div>
+      <button class="card" id="jobCard" aria-label="Job. Tap to open">
+        <h2>Job</h2>
+        <span class="pill" id="jobPill">profit</span>
+        <div class="big" id="jobBig">$0</div>
+        <div class="sub" id="jobSub">No jobs logged yet</div>
       </button>
 
       <button class="card" id="goalCard" aria-label="Savings goal. Tap to open">
@@ -688,9 +688,6 @@
       <a id="calBtn" href="calshow:" aria-label="Open Calendar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
       </a>
-      <button id="eventSearch" aria-label="Search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-      </button>
     </div>
     <button class="avatar" id="avatarBtn" aria-label="Add money">S</button>
   </div>
@@ -722,7 +719,7 @@
       <button class="chip" data-filter="all" aria-pressed="true">All</button>
       <button class="chip" data-filter="in" aria-pressed="false">Money in</button>
       <button class="chip" data-filter="out" aria-pressed="false">Money out</button>
-      <button class="chip" data-filter="shoe" aria-pressed="false">Shoe cleaning</button>
+      <button class="chip" data-filter="job" aria-pressed="false">Job</button>
     </div>
     <div class="history" id="history"></div>
   </section>
@@ -823,7 +820,7 @@
   "use strict";
   var KEY = "manage-money-v1";
   var CATS = {
-    "in":  ["Shoe cleaning","Job","Gift","Selling","Other income"],
+    "in":  ["Job","Shoe cleaning","Gift","Selling","Other income"],
     "out": ["Food","Shoe supplies","Transport","School","Fun","Other"]
   };
   var state = load();
@@ -831,7 +828,7 @@
   var editingId = null;
   var sheetMode = "add"; // add | edit | goal
   var formType = "in";
-  var formCat = "Shoe cleaning";
+  var formCat = "Job";
   var deleteArmed = false;
   var currentDetail = null;
 
@@ -875,13 +872,13 @@
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 
   function totals(){
-    var bal=0, tin=0, tout=0, shoeIn=0, shoeOut=0, jobs=0;
+    var bal=0, tin=0, tout=0, jobIn=0, jobOut=0, jobs=0;
     state.tx.forEach(function(t){
       if(t.type==="in"){ bal+=t.amount; tin+=t.amount; } else { bal-=t.amount; tout+=t.amount; }
-      if(t.type==="in" && t.category==="Shoe cleaning"){ shoeIn+=t.amount; jobs++; }
-      if(t.type==="out" && t.category==="Shoe supplies"){ shoeOut+=t.amount; }
+      if(t.type==="in" && (t.category==="Job" || t.category==="Shoe cleaning")){ jobIn+=t.amount; jobs++; }
+      if(t.type==="out" && t.category==="Shoe supplies"){ jobOut+=t.amount; }
     });
-    return {bal:bal, tin:tin, tout:tout, shoeProfit:shoeIn-shoeOut, shoeIn:shoeIn, shoeOut:shoeOut, jobs:jobs};
+    return {bal:bal, tin:tin, tout:tout, jobProfit:jobIn-jobOut, jobIn:jobIn, jobOut:jobOut, jobs:jobs};
   }
   function last7(){
     var days=[], now=new Date();
@@ -920,11 +917,11 @@
     $("weekBig").textContent = (wNet>0?"+":"") + money(wNet);
     $("weekSub").innerHTML = "in <b>"+money(wIn)+"</b> · out <b>"+money(wOut)+"</b>";
 
-    $("shoeBig").textContent = money(t.shoeProfit);
-    $("shoePill").textContent = t.jobs===0 ? "profit" : t.jobs+(t.jobs===1?" job":" jobs");
-    $("shoeSub").innerHTML = t.jobs===0
+    $("jobBig").textContent = money(t.jobProfit);
+    $("jobPill").textContent = t.jobs===0 ? "profit" : t.jobs+(t.jobs===1?" job":" jobs");
+    $("jobSub").innerHTML = t.jobs===0
       ? "No jobs logged yet"
-      : "earned <b>"+money(t.shoeIn)+"</b>"+(t.shoeOut? " · supplies <b>"+money(t.shoeOut)+"</b>":"");
+      : "earned <b>"+money(t.jobIn)+"</b>"+(t.jobOut? " · supplies <b>"+money(t.jobOut)+"</b>":"");
 
     var pct = state.goal>0 ? Math.max(0, Math.min(100, (t.bal/state.goal)*100)) : 0;
     $("goalBig").textContent = Math.floor(pct)+"%";
@@ -962,7 +959,7 @@
           if(v.out) parts.push("−"+money(v.out));
           return '<span class="catpill">'+esc(c)+' · '+parts.join(" / ")+'</span>';
         }).join("")
-      : '<span class="catpill">Shoe cleaning</span><span class="catpill">Food</span><span class="catpill">Fun</span><span class="catpill">+ more when you add money</span>';
+      : '<span class="catpill">Job</span><span class="catpill">Food</span><span class="catpill">Fun</span><span class="catpill">+ more when you add money</span>';
 
     // history
     var list = state.tx.slice().sort(function(a,b){
@@ -970,14 +967,14 @@
       return ((b.seq||0)-(a.seq||0)) || (b.created-a.created);
     }).filter(function(x){
       if(filter==="all") return true;
-      if(filter==="shoe") return x.category==="Shoe cleaning"||x.category==="Shoe supplies";
+      if(filter==="job") return x.category==="Job"||x.category==="Shoe cleaning"||x.category==="Shoe supplies";
       return x.type===filter;
     });
     if(list.length===0){
       $("history").innerHTML = '<div class="empty"><div class="e-big">'+
         (state.tx.length===0 ? "No money yet." : "Nothing here.")+
         '</div><p>'+(state.tx.length===0
-          ? "Tap <b>add money</b> and log your first dollar — a shoe clean, a gift, anything."
+          ? "Tap <b>add money</b> and log your first dollar — a job, a gift, anything."
           : "Try a different filter, or add something new.")+'</p></div>';
     }else{
       $("history").innerHTML = list.map(function(x){
@@ -1186,9 +1183,9 @@
     week:{ title:"Week", name:"This week", tasks:[
       ["Log money in","add-in"],["Log money out","add-out"],
       ["See the chart","chart"],["Check history","history"] ]},
-    shoe:{ title:"Shoes", name:"Shoe cleaning", tasks:[
-      ["Log a shoe job","shoe-in"],["Log supplies","shoe-out"],
-      ["Shoe history","shoe-history"],["Set savings goal","goal"] ]},
+    job:{ title:"Job", name:"Job", tasks:[
+      ["Log a job","job-in"],["Log supplies","job-out"],
+      ["Job history","job-history"],["Set savings goal","goal"] ]},
     goal:{ title:"Goal", name:"Savings goal", tasks:[
       ["Edit goal amount","goal"],["Log money in","add-in"],
       ["Check balance","balance-detail"],["Check history","history"] ]}
@@ -1208,7 +1205,7 @@
       status = state.tx.length===0 ? "starting at $0" : state.tx.length+(state.tx.length===1?" entry":" entries");
       big = money(t.bal,true);
       desc = state.tx.length===0
-        ? "Nothing logged yet. Add your first dollar — a shoe clean, a gift, anything — and this number starts moving."
+        ? "Nothing logged yet. Add your first dollar — a job, a gift, anything — and this number starts moving."
         : "All time, "+money(t.tin)+" has come in and "+money(t.tout)+" has gone out. Log every dollar, in or out, and this stays true.";
     }else if(currentDetail==="week"){
       status = "last 7 days";
@@ -1216,14 +1213,14 @@
       desc = (wIn===0&&wOut===0)
         ? "Nothing yet this week. Log money as it moves and the week builds itself day by day."
         : "In the last 7 days, "+money(wIn)+" came in and "+money(wOut)+" went out — net "+signed(wNet)+".";
-    }else if(currentDetail==="shoe"){
+    }else if(currentDetail==="job"){
       status = t.jobs===0 ? "profit" : t.jobs+(t.jobs===1?" job":" jobs");
-      big = money(t.shoeProfit);
+      big = money(t.jobProfit);
       desc = t.jobs===0
-        ? "No jobs logged yet. Log each clean as money in under Shoe cleaning, and supplies as money out — profit is what is left."
-        : "Earned "+money(t.shoeIn)+" from "+t.jobs+(t.jobs===1?" job":" jobs")+
-          (t.shoeOut ? ", spent "+money(t.shoeOut)+" on supplies" : ", nothing spent on supplies yet")+
-          ". Profit so far: "+money(t.shoeProfit)+".";
+        ? "No jobs logged yet. Log each job as money in under Job or Shoe cleaning, and supplies as money out — profit is what is left."
+        : "Earned "+money(t.jobIn)+" from "+t.jobs+(t.jobs===1?" job":" jobs")+
+          (t.jobOut ? ", spent "+money(t.jobOut)+" on supplies" : ", nothing spent on supplies yet")+
+          ". Profit so far: "+money(t.jobProfit)+".";
     }else{
       status = t.bal>=state.goal ? "done" : "in progress";
       big = Math.floor(pct)+"%";
@@ -1287,11 +1284,11 @@
   function doTask(action){
     if(action==="add-in") openAdd({type:"in"});
     else if(action==="add-out") openAdd({type:"out"});
-    else if(action==="shoe-in") openAdd({type:"in",category:"Shoe cleaning"});
-    else if(action==="shoe-out") openAdd({type:"out",category:"Shoe supplies"});
+    else if(action==="job-in") openAdd({type:"in",category:"Job"});
+    else if(action==="job-out") openAdd({type:"out",category:"Shoe supplies"});
     else if(action==="goal") openGoal();
     else if(action==="history") openStats("all","historySec");
-    else if(action==="shoe-history") openStats("shoe","historySec");
+    else if(action==="job-history") openStats("job","historySec");
     else if(action==="chart") openStats(null,"chartSec");
     else if(action==="balance-detail") openDetail("balance");
   }
@@ -1301,15 +1298,14 @@
   $("navAdd").addEventListener("click",function(){ openAdd(); });
   $("avatarBtn").addEventListener("click",function(){ openAdd(); });
   $("eventCard").addEventListener("click",function(){ showPage("stats"); });
-  $("eventSearch").addEventListener("click",function(){ showPage("search"); });
   $("balanceCard").addEventListener("click",function(){ openDetail("balance"); });
   $("weekCard").addEventListener("click",function(){ openDetail("week"); });
-  $("shoeCard").addEventListener("click",function(){ openDetail("shoe"); });
+  $("jobCard").addEventListener("click",function(){ openDetail("job"); });
   $("goalCard").addEventListener("click",function(){ openDetail("goal"); });
   $("dFinish").addEventListener("click",closeDetail);
   $("dEdit").addEventListener("click",function(){
     if(currentDetail==="goal") openGoal();
-    else if(currentDetail==="shoe") openAdd({type:"in",category:"Shoe cleaning"});
+    else if(currentDetail==="job") openAdd({type:"in",category:"Job"});
     else openAdd({type:"in"});
   });
   $("navHome").addEventListener("click",function(){ showPage("home"); });
