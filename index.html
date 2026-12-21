@@ -297,6 +297,101 @@
   .bottombar{box-shadow:0 -18px 36px rgba(0,0,0,.35)}
   .plus{box-shadow:none}
   .sheet{box-shadow:0 -24px 48px rgba(0,0,0,.4)}
+
+  /* ===== photo layout: flat grey, title behind cards, star ON TOP ===== */
+  body{background:#d8d8d8}
+  body.locked{overflow:hidden}
+  .shell{background:#dedede;box-shadow:none;overflow-x:clip}
+  .shell::before,.shell::after,.gridwrap::before,.gridwrap::after{display:none}
+  .toprow{position:relative;z-index:3}
+  .datepill,.avatar{box-shadow:none}
+  h1{z-index:1;text-shadow:none;transform:none;font-size:clamp(72px,19vw,110px)}
+  .gridwrap{z-index:2;margin-top:clamp(-22px,-5.5vw,-14px)}
+  .grid{gap:6px;position:relative;z-index:1}
+  .card{min-height:198px;border-radius:14px;box-shadow:none;background:#dedede;padding:14px}
+  .card:active{transform:none;background:#d4d4d4;box-shadow:none}
+  .sparkle{
+    top:50%;left:50%;width:clamp(185px,52vw,250px);height:auto;aspect-ratio:1;
+    z-index:5;transform:translate(-50%,-50%);filter:none;pointer-events:none;
+  }
+  .addbtn{margin-top:8px;box-shadow:none}
+  .addbtn:active{transform:none;background:#222;box-shadow:none}
+  .panel,.tx,.empty{box-shadow:none}
+  .tx:active{transform:none;box-shadow:none}
+  .bottombar{box-shadow:none}
+  .sheet{box-shadow:0 -12px 32px rgba(0,0,0,.25)}
+  /* event-like card under the add pill */
+  .eventcard{
+    width:100%;margin-top:8px;border:1.5px solid #151515;border-radius:16px;background:#dedede;color:#0a0a0a;
+    padding:16px;min-height:132px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+    text-align:left;position:relative;overflow:hidden;
+  }
+  .eventcard:active{background:#d4d4d4}
+  .event-left{display:flex;flex-direction:column;align-items:flex-start;position:relative;z-index:1}
+  .event-title{font-size:21px;font-weight:750;letter-spacing:-.035em;line-height:1.02;max-width:9ch}
+  .event-sub{font-size:13.5px;color:#333;font-weight:550;margin-top:10px}
+  .event-right{display:flex;align-items:flex-start;gap:10px;position:relative;z-index:1}
+  .event-date{font-size:clamp(38px,10vw,52px);font-weight:650;letter-spacing:-.05em;line-height:1}
+  .event-badge{
+    width:30px;height:30px;border-radius:8px;background:#c7c7c7;display:grid;place-items:center;
+    font-size:17px;font-weight:800;margin-top:4px;
+  }
+  .eventcard .ghost{position:absolute;right:-46px;bottom:-64px;width:170px;height:170px;opacity:.16;pointer-events:none}
+  /* ===== detail page (right screenshot) ===== */
+  .detail{
+    position:fixed;inset:0;z-index:25;background:#dedede;color:#0a0a0a;overflow-y:auto;
+    opacity:0;pointer-events:none;transition:opacity .2s ease;
+  }
+  .detail.open{opacity:1;pointer-events:auto}
+  .detail-shell{max-width:620px;margin:0 auto;min-height:100dvh;padding:26px 14px 170px;position:relative}
+  @media(min-width:641px){.detail-shell{border-left:1.5px solid #111;border-right:1.5px solid #111}}
+  .detail-top{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .detail-title{
+    margin:0;font-size:clamp(64px,17vw,104px);line-height:.92;letter-spacing:-.06em;font-weight:800;
+    position:relative;z-index:1;
+  }
+  .pencil{
+    flex:0 0 auto;width:46px;height:46px;margin-top:8px;border:1.5px solid #111;border-radius:12px;
+    background:#dedede;color:#111;display:grid;place-items:center;position:relative;z-index:3;padding:0;
+  }
+  .pencil:active{background:#d4d4d4}
+  .pencil svg{width:21px;height:21px}
+  .detail-card{
+    position:relative;z-index:2;margin-top:clamp(-20px,-5vw,-12px);
+    border:1.5px solid #151515;border-radius:16px;background:#dedede;
+    padding:16px;min-height:380px;overflow:hidden;display:flex;flex-direction:column;
+  }
+  .detail-card .ghost{position:absolute;right:-52px;top:26px;width:340px;height:340px;opacity:.18;pointer-events:none}
+  .detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:relative;z-index:1}
+  .detail-name{margin:0;font-size:22px;line-height:1.02;letter-spacing:-.035em;font-weight:750;max-width:11ch}
+  .detail-date{font-size:clamp(38px,10vw,54px);font-weight:650;letter-spacing:-.05em;line-height:1;white-space:nowrap}
+  .detail-big{
+    margin-top:auto;padding-top:64px;position:relative;z-index:1;
+    font-size:clamp(46px,12vw,68px);line-height:1;letter-spacing:-.055em;font-weight:800;word-break:break-word;
+  }
+  .detail-desc{margin:12px 0 2px;font-size:15px;line-height:1.5;color:#222;position:relative;z-index:1;max-width:52ch}
+  .taskgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;position:relative;z-index:1}
+  .task{
+    border:1.5px solid #151515;border-radius:14px;background:#dedede;padding:14px;min-height:152px;
+    display:flex;flex-direction:column;align-items:stretch;
+  }
+  .task-title{
+    align-self:flex-start;background:none;border:0;padding:0;text-align:left;color:#0a0a0a;
+    font-size:19px;line-height:1.05;letter-spacing:-.03em;font-weight:750;max-width:11ch;
+  }
+  .task-pill{
+    margin-top:auto;border:1.5px solid #111;background:#dedede;color:#111;border-radius:999px;
+    padding:11px 10px;font-size:13.5px;font-weight:600;min-height:42px;width:100%;
+  }
+  .task-pill.done{background:#c7c7c7;border-color:#c7c7c7;color:#333}
+  .task-pill:active{background:#d4d4d4}
+  .finish{
+    position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(620px,100%);z-index:26;
+    height:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:#070707;color:#f2f2f2;border:0;border-radius:50% 50% 0 0/80px 80px 0 0;
+    font-size:16px;font-weight:550;padding:40px 20px 0;display:grid;justify-items:center;align-content:start;
+  }
+  .finish:active{background:#1c1c1c}
 </style>
 </head>
 <body>
@@ -310,39 +405,52 @@
 
   <div class="gridwrap">
     <div class="grid">
-      <button class="card" id="balanceCard" aria-label="Balance. Tap to add money">
+      <button class="card" id="balanceCard" aria-label="Balance. Tap to open">
         <h2>Balance</h2>
         <span class="pill" id="balancePill">starting at $0</span>
         <div class="big" id="balanceBig">$0.00</div>
         <div class="sub" id="balanceSub">Add your first dollar ↓</div>
       </button>
 
-      <button class="card" id="weekCard" aria-label="This week. Tap to see the weekly chart">
+      <button class="card" id="weekCard" aria-label="This week. Tap to open">
         <h2>This week</h2>
         <span class="pill" id="weekPill">last 7 days</span>
         <div class="big" id="weekBig">$0</div>
         <div class="sub" id="weekSub">in <b>$0</b> · out <b>$0</b></div>
       </button>
 
-      <button class="card" id="shoeCard" aria-label="Shoe cleaning profit. Tap to log a shoe cleaning job">
+      <button class="card" id="shoeCard" aria-label="Shoe cleaning. Tap to open">
         <h2>Shoe cleaning</h2>
         <span class="pill" id="shoePill">profit</span>
         <div class="big" id="shoeBig">$0</div>
-        <div class="sub" id="shoeSub">Tap to log a job</div>
+        <div class="sub" id="shoeSub">No jobs logged yet</div>
       </button>
 
-      <button class="card" id="goalCard" aria-label="Savings goal. Tap to change your goal">
+      <button class="card" id="goalCard" aria-label="Savings goal. Tap to open">
         <h2>Savings goal</h2>
-        <span class="pill" id="goalPill">tap to edit</span>
+        <span class="pill" id="goalPill">in progress</span>
         <div class="big" id="goalBig">0%</div>
         <div class="bar" aria-hidden="true"><i id="goalBar"></i></div>
         <div class="sub" id="goalSub">$0 of $100</div>
       </button>
     </div>
-    <svg class="sparkle" viewBox="0 0 100 100" aria-hidden="true"><path fill="#070707" d="M50 0 C53.5 33 67 46.5 100 50 C67 53.5 53.5 67 50 100 C46.5 67 33 53.5 0 50 C33 46.5 46.5 33 50 0 Z"/></svg>
+    <svg class="sparkle" viewBox="0 0 100 100" aria-hidden="true"><path fill="#070707" d="M50 0 L57 43 L100 50 L57 57 L50 100 L43 57 L0 50 L43 43 Z"/></svg>
   </div>
 
   <button class="addbtn" id="addBtn">add money</button>
+
+  <button class="eventcard" id="eventCard" aria-label="Money check for this week. Tap to open">
+    <span class="event-left">
+      <span class="event-title">Money check</span>
+      <span class="pill">for this week</span>
+      <span class="event-sub" id="eventSub">in $0 · out $0</span>
+    </span>
+    <span class="event-right">
+      <span class="event-date" id="eventDate">--.--</span>
+      <span class="event-badge" aria-hidden="true">!</span>
+    </span>
+    <svg class="ghost" viewBox="0 0 100 100" aria-hidden="true"><path fill="none" stroke="#111" stroke-width="1.4" d="M50 0 C52 34 66 48 100 50 C66 52 52 66 50 100 C48 66 34 52 0 50 C34 48 48 34 50 0 Z"/></svg>
+  </button>
 
   <section id="chartSec" aria-label="Weekly chart">
     <div class="sechead"><h2>Week</h2><span class="note" id="chartNote">last 7 days</span></div>
@@ -384,6 +492,32 @@
   </button>
   <button class="plus" id="navAdd" aria-label="Add money">+</button>
 </nav>
+
+
+<div class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="dTitle" hidden>
+  <div class="detail-shell">
+    <div class="detail-top">
+      <h2 class="detail-title" id="dTitle">Balance</h2>
+      <button class="pencil" id="dEdit" aria-label="Edit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 4.5 19.5 7.5 8 19l-4 1 1-4Z"/><path d="m14.5 6.5 3 3"/></svg>
+      </button>
+    </div>
+    <div class="detail-card">
+      <svg class="ghost" viewBox="0 0 100 100" aria-hidden="true"><path fill="none" stroke="#111" stroke-width="1" d="M50 0 C52 34 66 48 100 50 C66 52 52 66 50 100 C48 66 34 52 0 50 C34 48 48 34 50 0 Z"/></svg>
+      <div class="detail-head">
+        <div>
+          <h3 class="detail-name" id="dName">Balance</h3>
+          <span class="pill" id="dStatus">in progress</span>
+        </div>
+        <div class="detail-date" id="dDate">--.--</div>
+      </div>
+      <div class="detail-big" id="dBig">$0.00</div>
+      <p class="detail-desc" id="dDesc"></p>
+    </div>
+    <div class="taskgrid" id="taskGrid"></div>
+  </div>
+  <button class="finish" id="dFinish" aria-label="Back to manage money">done — back</button>
+</div>
 
 <div class="scrim" id="scrim"></div>
 
@@ -439,16 +573,17 @@
   var formType = "in";
   var formCat = "Shoe cleaning";
   var deleteArmed = false;
+  var currentDetail = null;
 
   function load(){
     try{
       var raw = localStorage.getItem(KEY);
       if(raw){
         var p = JSON.parse(raw);
-        if(p && Array.isArray(p.tx)) return { tx:p.tx, goal:(typeof p.goal==="number" && p.goal>0)?p.goal:100, seq:(typeof p.seq==="number")?p.seq:p.tx.length };
+        if(p && Array.isArray(p.tx)) return { tx:p.tx, goal:(typeof p.goal==="number" && p.goal>0)?p.goal:100, seq:(typeof p.seq==="number")?p.seq:p.tx.length, tasks:(p.tasks && typeof p.tasks==="object")?p.tasks:{} };
       }
     }catch(e){}
-    return { tx:[], goal:100, seq:0 };
+    return { tx:[], goal:100, seq:0, tasks:{} };
   }
   function save(){
     try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
@@ -523,15 +658,18 @@
 
     $("weekBig").textContent = (wNet>0?"+":"") + money(wNet);
     $("weekSub").innerHTML = "in <b>"+money(wIn)+"</b> · out <b>"+money(wOut)+"</b>";
+    $("eventDate").textContent = String(now.getDate()).padStart(2,"0")+"."+String(now.getMonth()+1).padStart(2,"0");
+    $("eventSub").innerHTML = "in <b>"+money(wIn)+"</b> · out <b>"+money(wOut)+"</b>";
 
     $("shoeBig").textContent = money(t.shoeProfit);
     $("shoePill").textContent = t.jobs===0 ? "profit" : t.jobs+(t.jobs===1?" job":" jobs");
     $("shoeSub").innerHTML = t.jobs===0
-      ? "Tap to log a job"
+      ? "No jobs logged yet"
       : "earned <b>"+money(t.shoeIn)+"</b>"+(t.shoeOut? " · supplies <b>"+money(t.shoeOut)+"</b>":"");
 
     var pct = state.goal>0 ? Math.max(0, Math.min(100, (t.bal/state.goal)*100)) : 0;
     $("goalBig").textContent = Math.floor(pct)+"%";
+    $("goalPill").textContent = t.bal>=state.goal ? "done" : "in progress";
     $("goalBar").style.width = pct+"%";
     $("goalSub").innerHTML = "<b>"+money(Math.max(0,t.bal))+"</b> of <b>"+money(state.goal)+"</b>"+
       (t.bal>=state.goal ? " — hit it." : " · "+money(state.goal-Math.max(0,t.bal))+" to go");
@@ -596,6 +734,7 @@
         btn.addEventListener("click",function(){ openEdit(btn.getAttribute("data-id")); });
       });
     }
+    if(currentDetail && !$("detail").hidden) renderDetail();
   }
 
   /* ---------- sheet ---------- */
@@ -707,14 +846,140 @@
     save(); render(); closeSheet();
   }
 
+
+  /* ---------- detail page ---------- */
+  var DETAIL = {
+    balance:{ title:"Balance", name:"Balance", tasks:[
+      ["Log money in","add-in"],["Log money out","add-out"],
+      ["Check history","history"],["Set savings goal","goal"] ]},
+    week:{ title:"Week", name:"This week", tasks:[
+      ["Log money in","add-in"],["Log money out","add-out"],
+      ["See the chart","chart"],["Check history","history"] ]},
+    shoe:{ title:"Shoes", name:"Shoe cleaning", tasks:[
+      ["Log a shoe job","shoe-in"],["Log supplies","shoe-out"],
+      ["Shoe history","shoe-history"],["Set savings goal","goal"] ]},
+    goal:{ title:"Goal", name:"Savings goal", tasks:[
+      ["Edit goal amount","goal"],["Log money in","add-in"],
+      ["Check balance","balance-detail"],["Check history","history"] ]}
+  };
+  function ddmm(){
+    var n=new Date();
+    return String(n.getDate()).padStart(2,"0")+"."+String(n.getMonth()+1).padStart(2,"0");
+  }
+  function renderDetail(){
+    if(!currentDetail) return;
+    var d = DETAIL[currentDetail], t = totals(), days = last7();
+    var wIn=0,wOut=0; days.forEach(function(x){wIn+=x.inn;wOut+=x.out;});
+    var wNet=wIn-wOut;
+    var pct = state.goal>0 ? Math.max(0,Math.min(100,(t.bal/state.goal)*100)) : 0;
+    var status, big, desc;
+    if(currentDetail==="balance"){
+      status = state.tx.length===0 ? "starting at $0" : state.tx.length+(state.tx.length===1?" entry":" entries");
+      big = money(t.bal,true);
+      desc = state.tx.length===0
+        ? "Nothing logged yet. Add your first dollar — a shoe clean, a gift, anything — and this number starts moving."
+        : "All time, "+money(t.tin)+" has come in and "+money(t.tout)+" has gone out. Log every dollar, in or out, and this stays true.";
+    }else if(currentDetail==="week"){
+      status = "last 7 days";
+      big = (wNet>0?"+":"") + money(wNet);
+      desc = (wIn===0&&wOut===0)
+        ? "Nothing yet this week. Log money as it moves and the week builds itself day by day."
+        : "In the last 7 days, "+money(wIn)+" came in and "+money(wOut)+" went out — net "+signed(wNet)+".";
+    }else if(currentDetail==="shoe"){
+      status = t.jobs===0 ? "profit" : t.jobs+(t.jobs===1?" job":" jobs");
+      big = money(t.shoeProfit);
+      desc = t.jobs===0
+        ? "No jobs logged yet. Log each clean as money in under Shoe cleaning, and supplies as money out — profit is what is left."
+        : "Earned "+money(t.shoeIn)+" from "+t.jobs+(t.jobs===1?" job":" jobs")+
+          (t.shoeOut ? ", spent "+money(t.shoeOut)+" on supplies" : ", nothing spent on supplies yet")+
+          ". Profit so far: "+money(t.shoeProfit)+".";
+    }else{
+      status = t.bal>=state.goal ? "done" : "in progress";
+      big = Math.floor(pct)+"%";
+      desc = t.bal>=state.goal
+        ? "You hit it — "+money(Math.max(0,t.bal))+" against a "+money(state.goal)+" goal. Set a bigger one with the pencil."
+        : money(Math.max(0,t.bal))+" of "+money(state.goal)+" so far, "+money(state.goal-Math.max(0,t.bal))+" to go. Your balance growing is the progress.";
+    }
+    $("dTitle").textContent = d.title;
+    $("dName").textContent = d.name;
+    $("dStatus").textContent = status;
+    $("dDate").textContent = ddmm();
+    $("dBig").textContent = big;
+    $("dDesc").textContent = desc;
+    var allDone = true;
+    $("taskGrid").innerHTML = d.tasks.map(function(task,i){
+      var done = !!state.tasks[currentDetail+":"+i];
+      if(!done) allDone = false;
+      return '<div class="task">'+
+        '<button class="task-title" data-do="'+task[1]+'">'+esc(task[0])+'</button>'+
+        '<button class="task-pill'+(done?" done":"")+'" data-task="'+i+'" aria-pressed="'+done+'">'+
+        (done?"task completed":"complete task")+'</button></div>';
+    }).join("");
+    $("dFinish").textContent = allDone ? "all done — back" : "done — back";
+    Array.prototype.forEach.call($("taskGrid").querySelectorAll(".task-pill"),function(b){
+      b.addEventListener("click",function(){
+        var k = currentDetail+":"+b.getAttribute("data-task");
+        state.tasks[k] = !state.tasks[k];
+        save(); renderDetail();
+      });
+    });
+    Array.prototype.forEach.call($("taskGrid").querySelectorAll(".task-title"),function(b){
+      b.addEventListener("click",function(){ doTask(b.getAttribute("data-do")); });
+    });
+  }
+  var detailTimer=null;
+  function openDetail(key){
+    currentDetail = key;
+    renderDetail();
+    if(detailTimer){ clearTimeout(detailTimer); detailTimer=null; }
+    $("detail").hidden = false;
+    $("detail").scrollTop = 0;
+    document.body.classList.add("locked");
+    requestAnimationFrame(function(){ $("detail").classList.add("open"); });
+  }
+  function closeDetail(){
+    $("detail").classList.remove("open");
+    document.body.classList.remove("locked");
+    detailTimer = setTimeout(function(){ $("detail").hidden=true; currentDetail=null; detailTimer=null; },220);
+  }
+  function goSection(id, filterVal){
+    if(filterVal){
+      filter = filterVal;
+      Array.prototype.forEach.call($("filters").querySelectorAll(".chip"),function(x){
+        x.setAttribute("aria-pressed", x.getAttribute("data-filter")===filterVal);
+      });
+      render();
+    }
+    closeDetail();
+    setTimeout(function(){ $(id).scrollIntoView({behavior:"smooth"}); },240);
+  }
+  function doTask(action){
+    if(action==="add-in") openAdd({type:"in"});
+    else if(action==="add-out") openAdd({type:"out"});
+    else if(action==="shoe-in") openAdd({type:"in",category:"Shoe cleaning"});
+    else if(action==="shoe-out") openAdd({type:"out",category:"Shoe supplies"});
+    else if(action==="goal") openGoal();
+    else if(action==="history") goSection("historySec","all");
+    else if(action==="shoe-history") goSection("historySec","shoe");
+    else if(action==="chart") goSection("chartSec");
+    else if(action==="balance-detail") openDetail("balance");
+  }
+
   /* ---------- wiring ---------- */
   $("addBtn").addEventListener("click",function(){ openAdd(); });
   $("navAdd").addEventListener("click",function(){ openAdd(); });
   $("avatarBtn").addEventListener("click",function(){ openAdd(); });
-  $("balanceCard").addEventListener("click",function(){ openAdd(); });
-  $("shoeCard").addEventListener("click",function(){ openAdd({type:"in",category:"Shoe cleaning"}); });
-  $("goalCard").addEventListener("click",openGoal);
-  $("weekCard").addEventListener("click",function(){ $("chartSec").scrollIntoView({behavior:"smooth"}); });
+  $("balanceCard").addEventListener("click",function(){ openDetail("balance"); });
+  $("weekCard").addEventListener("click",function(){ openDetail("week"); });
+  $("shoeCard").addEventListener("click",function(){ openDetail("shoe"); });
+  $("goalCard").addEventListener("click",function(){ openDetail("goal"); });
+  $("eventCard").addEventListener("click",function(){ openDetail("week"); });
+  $("dFinish").addEventListener("click",closeDetail);
+  $("dEdit").addEventListener("click",function(){
+    if(currentDetail==="goal") openGoal();
+    else if(currentDetail==="shoe") openAdd({type:"in",category:"Shoe cleaning"});
+    else openAdd({type:"in"});
+  });
   $("navHome").addEventListener("click",function(){ window.scrollTo({top:0,behavior:"smooth"}); });
   $("navChart").addEventListener("click",function(){ $("chartSec").scrollIntoView({behavior:"smooth"}); });
   $("navHistory").addEventListener("click",function(){ $("historySec").scrollIntoView({behavior:"smooth"}); });
@@ -725,7 +990,7 @@
   $("deleteBtn").addEventListener("click",onDelete);
   $("scrim").addEventListener("click",closeSheet);
   document.addEventListener("keydown",function(e){
-    if(e.key==="Escape"&&!$("sheet").hidden) closeSheet();
+    if(e.key==="Escape"){ if(!$("sheet").hidden) closeSheet(); else if(!$("detail").hidden) closeDetail(); }
     if(e.key==="Enter"&&!$("sheet").hidden&&(document.activeElement===$("amount")||document.activeElement===$("goalAmount")||document.activeElement===$("note"))) onSave();
   });
   Array.prototype.forEach.call($("filters").querySelectorAll(".chip"),function(b){
@@ -737,26 +1002,6 @@
       render();
     });
   });
-
-  /* subtle parallax for the layered shapes + sparkle */
-  (function(){
-    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    var root=document.documentElement, ticking=false;
-    function update(){
-      ticking=false;
-      root.style.setProperty("--sy", String(window.scrollY||0));
-    }
-    window.addEventListener("scroll",function(){
-      if(!ticking){ ticking=true; requestAnimationFrame(update); }
-    },{passive:true});
-    if(window.matchMedia && window.matchMedia("(pointer: fine)").matches){
-      window.addEventListener("pointermove",function(e){
-        root.style.setProperty("--mx", String((e.clientX/window.innerWidth-.5)*2));
-        root.style.setProperty("--my", String((e.clientY/window.innerHeight-.5)*2));
-      },{passive:true});
-    }
-    update();
-  })();
 
   render();
 })();
