@@ -478,11 +478,11 @@
     background:#070707;border-radius:16px;display:flex;align-items:center;
     gap:4px;padding:0 12px;
   }
-  .blackpill button{
+  .blackpill button,.blackpill a{
     background:none;border:0;color:#eee;width:44px;height:44px;padding:0;
-    display:grid;place-items:center;border-radius:12px;
+    display:grid;place-items:center;border-radius:12px;text-decoration:none;
   }
-  .blackpill button:active{background:#262626}
+  .blackpill button:active,.blackpill a:active{background:#262626}
   .blackpill svg{width:24px;height:24px}
   /* black S circle, bottom right, overlapping the card */
   .eventwrap .avatar{
@@ -561,9 +561,9 @@
       </span>
     </button>
     <div class="blackpill">
-      <button id="calBtn" aria-label="Open stats">
+      <a id="calBtn" href="calshow:" aria-label="Open Calendar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
-      </button>
+      </a>
       <button id="eventSearch" aria-label="Search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
       </button>
@@ -1177,7 +1177,6 @@
   $("navAdd").addEventListener("click",function(){ openAdd(); });
   $("avatarBtn").addEventListener("click",function(){ openAdd(); });
   $("eventCard").addEventListener("click",function(){ showPage("stats"); });
-  $("calBtn").addEventListener("click",function(){ openStats(null,"chartSec"); });
   $("eventSearch").addEventListener("click",function(){ showPage("search"); });
   $("balanceCard").addEventListener("click",function(){ openDetail("balance"); });
   $("weekCard").addEventListener("click",function(){ openDetail("week"); });
