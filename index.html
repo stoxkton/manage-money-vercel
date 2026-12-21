@@ -8,7 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<link rel="icon" href="data:," />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20200%27%3E%3Crect%20width%3D%27200%27%20height%3D%27200%27%20fill%3D%27%23dedede%27%2F%3E%3Cpath%20fill%3D%27%23070707%27%20d%3D%27M100%200%20C101%2032%20105%2068%20112%2084%20C132%2076%20162%2060%20192%2050%20C160%2066%20134%2090%20124%20106%20C108%20118%20103%20150%20100%20200%20C96%20166%2092%20140%2088%20118%20C62%20126%2034%20140%208%20152%20C36%20132%2056%20112%2074%20100%20C54%2084%2032%2066%208%2050%20C40%2060%2070%2076%2088%2084%20C94%2056%2097%2028%20100%200%20Z%27%2F%3E%3C%2Fsvg%3E" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20200%20200%27%3E%3Crect%20width%3D%27200%27%20height%3D%27200%27%20fill%3D%27%23dedede%27%2F%3E%3Cpath%20fill%3D%27%23070707%27%20d%3D%27M100%200%20C101%2032%20105%2068%20112%2084%20C132%2076%20162%2060%20192%2050%20C160%2066%20134%2090%20124%20106%20C108%20118%20103%20150%20100%20200%20C96%20166%2092%20140%2088%20118%20C62%20126%2034%20140%208%20152%20C36%20132%2056%20112%2074%20100%20C54%2084%2032%2066%208%2050%20C40%2060%2070%2076%2088%2084%20C94%2056%2097%2028%20100%200%20Z%27%2F%3E%3C%2Fsvg%3E" />
 <title>Manage Money</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -438,22 +439,77 @@
     .sub{margin-top:5px}
     .addbtn{padding:15px 20px;min-height:52px}
   }
-  /* ===== title fully visible: cards sit below "Manage money", no overlap ===== */
-  h1{line-height:.94;padding-bottom:8px;overflow:visible}
-  .gridwrap{margin-top:10px}
+  /* ===== circled photo: title slightly behind cards, star on top,
+         bottom event card + black pill + S circle ===== */
+  .shell{padding:16px 14px calc(94px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  h1{
+    font-size:clamp(58px,17vw,100px);line-height:.84;letter-spacing:-.055em;
+    padding-bottom:0;overflow:visible;position:relative;z-index:1;flex:0 0 auto;
+  }
+  /* cards overlap only the lower part of "money" — tops stay readable */
+  .gridwrap{margin-top:clamp(-18px,-4vw,-12px);z-index:2}
+  .grid{gap:6px}
+  .card{border-radius:14px;padding:13px 14px}
+  .card h2{font-size:19px}
+  /* star centered on the 4-card cross, ON TOP of the cards */
+  .sparkle{
+    top:50%;left:50%;width:min(60%,315px);height:auto;aspect-ratio:1;
+    transform:translate(-50%,-50%);z-index:5;pointer-events:none;filter:none;
+  }
+  .addbtn{flex:0 0 auto;margin-top:8px;min-height:56px;padding:17px 20px}
+  /* bottom event card, like DesignConf 2025 / 28.03 */
+  .eventwrap{position:relative;flex:0 0 auto;margin-top:8px}
+  .eventcard{
+    height:clamp(130px,33vw,150px);min-height:0;margin-top:0;
+    border-radius:16px;padding:13px 15px;
+  }
+  .event-title{display:block;font-size:20px;max-width:none}
+  .event-title span{display:block}
+  .eventcard .pill{margin-top:8px}
+  .event-date{font-size:clamp(40px,10.5vw,54px)}
+  .event-badge{width:30px;height:30px;border-radius:8px;font-size:16px}
+  /* faint star watermark behind the date, bottom right */
+  .eventcard .ghost{
+    right:30px;bottom:-78px;width:185px;height:185px;opacity:.15;
+  }
+  /* black calendar/search pill, flush bottom-left, overlapping the card */
+  .blackpill{
+    position:absolute;left:0;bottom:-15px;z-index:3;height:54px;
+    background:#070707;border-radius:16px;display:flex;align-items:center;
+    gap:4px;padding:0 12px;
+  }
+  .blackpill button{
+    background:none;border:0;color:#eee;width:44px;height:44px;padding:0;
+    display:grid;place-items:center;border-radius:12px;
+  }
+  .blackpill button:active{background:#262626}
+  .blackpill svg{width:24px;height:24px}
+  /* black S circle, bottom right, overlapping the card */
+  .eventwrap .avatar{
+    position:absolute;right:14px;bottom:-15px;z-index:3;
+    width:54px;height:54px;font-size:21px;box-shadow:none;
+  }
+  /* slimmer bottom bar so the pill + S have grey space above it */
+  .bottombar{padding:10px 18px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .navbtn{height:44px}
+  .plus{width:48px;height:48px}
   @media(max-height:840px){
-    h1{font-size:clamp(48px,13vw,64px);padding-bottom:6px}
-    .gridwrap{margin-top:8px}
+    .shell{padding-top:12px;padding-bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    h1{font-size:clamp(50px,15.5vw,66px)}
+    .gridwrap{margin-top:clamp(-15px,-3.6vw,-10px)}
+    .card{padding:11px 12px}
+    .card h2{font-size:18px}
+    .addbtn{min-height:50px;padding:14px 20px}
+    .eventcard{height:124px;padding:11px 14px}
+    .event-title{font-size:18px}
+    .event-date{font-size:38px}
+    .blackpill{height:50px;bottom:-13px}
+    .eventwrap .avatar{width:50px;height:50px;bottom:-13px}
   }
 </style>
 </head>
 <body>
 <main class="shell" id="top">
-  <div class="toprow">
-    <span class="datepill" id="todayPill">—</span>
-    <button class="avatar" id="avatarBtn" aria-label="Add money">S</button>
-  </div>
-
   <h1><span>Manage</span><span>money</span></h1>
 
   <div class="gridwrap">
@@ -487,10 +543,33 @@
         <div class="sub" id="goalSub">$0 of $100</div>
       </button>
     </div>
-    <svg class="sparkle" viewBox="0 0 100 100" aria-hidden="true"><path fill="#070707" d="M50 0 L57 43 L100 50 L57 57 L50 100 L43 57 L0 50 L43 43 Z"/></svg>
+    <svg class="sparkle" viewBox="0 0 200 200" aria-hidden="true"><path fill="#070707" d="M100 0 C101 32 105 68 112 84 C132 76 162 60 192 50 C160 66 134 90 124 106 C108 118 103 150 100 200 C96 166 92 140 88 118 C62 126 34 140 8 152 C36 132 56 112 74 100 C54 84 32 66 8 50 C40 60 70 76 88 84 C94 56 97 28 100 0 Z"/></svg>
   </div>
 
   <button class="addbtn" id="addBtn">add money</button>
+
+  <div class="eventwrap">
+    <button class="eventcard" id="eventCard" aria-label="Money check today. Tap to open stats">
+      <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true"><path fill="none" stroke="#111" stroke-width="2" d="M100 0 C101 32 105 68 112 84 C132 76 162 60 192 50 C160 66 134 90 124 106 C108 118 103 150 100 200 C96 166 92 140 88 118 C62 126 34 140 8 152 C36 132 56 112 74 100 C54 84 32 66 8 50 C40 60 70 76 88 84 C94 56 97 28 100 0 Z"/></svg>
+      <span class="event-left">
+        <span class="event-title">Money check<span id="eventYear">2026</span></span>
+        <span class="pill">for Stockton</span>
+      </span>
+      <span class="event-right">
+        <span class="event-date" id="eventDate">--.--</span>
+        <span class="event-badge" aria-hidden="true">!</span>
+      </span>
+    </button>
+    <div class="blackpill">
+      <button id="calBtn" aria-label="Open stats">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
+      </button>
+      <button id="eventSearch" aria-label="Search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      </button>
+    </div>
+    <button class="avatar" id="avatarBtn" aria-label="Add money">S</button>
+  </div>
 
 </main>
 
@@ -501,7 +580,7 @@
   <section id="chartSec" aria-label="Weekly chart">
     <div class="sechead"><h2>Week</h2><span class="note" id="chartNote">last 7 days</span></div>
     <div class="panel">
-      <svg class="ghost" viewBox="0 0 100 100" aria-hidden="true"><path fill="none" stroke="#111" stroke-width="1.4" d="M50 0 C53.5 33 67 46.5 100 50 C67 53.5 53.5 67 50 100 C46.5 67 33 53.5 0 50 C33 46.5 46.5 33 50 0 Z"/></svg>
+      <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true"><path fill="none" stroke="#111" stroke-width="2.4" d="M100 0 C101 32 105 68 112 84 C132 76 162 60 192 50 C160 66 134 90 124 106 C108 118 103 150 100 200 C96 166 92 140 88 118 C62 126 34 140 8 152 C36 132 56 112 74 100 C54 84 32 66 8 50 C40 60 70 76 88 84 C94 56 97 28 100 0 Z"/></svg>
       <div class="weeknet" id="weekNet">Nothing yet this week.</div>
       <div class="chart" id="chart"></div>
       <div class="legend"><span><i class="li"></i>money in</span><span><i class="lo"></i>money out</span></div>
@@ -560,7 +639,7 @@
       </button>
     </div>
     <div class="detail-card">
-      <svg class="ghost" viewBox="0 0 100 100" aria-hidden="true"><path fill="none" stroke="#111" stroke-width="1" d="M50 0 C52 34 66 48 100 50 C66 52 52 66 50 100 C48 66 34 52 0 50 C34 48 48 34 50 0 Z"/></svg>
+      <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true"><path fill="none" stroke="#111" stroke-width="1.8" d="M100 0 C101 32 105 68 112 84 C132 76 162 60 192 50 C160 66 134 90 124 106 C108 118 103 150 100 200 C96 166 92 140 88 118 C62 126 34 140 8 152 C36 132 56 112 74 100 C54 84 32 66 8 50 C40 60 70 76 88 84 C94 56 97 28 100 0 Z"/></svg>
       <div class="detail-head">
         <div>
           <h3 class="detail-name" id="dName">Balance</h3>
@@ -700,8 +779,9 @@
     var wNet = wIn-wOut;
 
     var now=new Date();
-    $("todayPill").textContent = now.toLocaleDateString("en-US",{weekday:"short"})+" · "+
+    $("eventDate").textContent =
       String(now.getDate()).padStart(2,"0")+"."+String(now.getMonth()+1).padStart(2,"0");
+    $("eventYear").textContent = String(now.getFullYear());
 
     $("balanceBig").textContent = money(t.bal,true);
     $("bottomBal").textContent = money(t.bal,true);
@@ -1096,6 +1176,9 @@
   $("addBtn").addEventListener("click",function(){ openAdd(); });
   $("navAdd").addEventListener("click",function(){ openAdd(); });
   $("avatarBtn").addEventListener("click",function(){ openAdd(); });
+  $("eventCard").addEventListener("click",function(){ showPage("stats"); });
+  $("calBtn").addEventListener("click",function(){ openStats(null,"chartSec"); });
+  $("eventSearch").addEventListener("click",function(){ showPage("search"); });
   $("balanceCard").addEventListener("click",function(){ openDetail("balance"); });
   $("weekCard").addEventListener("click",function(){ openDetail("week"); });
   $("shoeCard").addEventListener("click",function(){ openDetail("shoe"); });
