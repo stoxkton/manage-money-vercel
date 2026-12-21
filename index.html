@@ -630,6 +630,62 @@
     .blackpill{height:48px}
     .eventwrap .avatar{width:46px;height:46px;right:10px;bottom:10px;font-size:18px}
   }
+
+  /* ===== Budget page (EveryDollar-style, same look) ===== */
+  .budgetpill{
+    position:absolute;right:12px;bottom:10px;z-index:3;border:0;background:#070707;color:#f2f2f2;
+    border-radius:999px;padding:10px 16px;font-size:14px;font-weight:680;min-height:40px;
+  }
+  .budgetpill:active{background:#262626}
+  .bottombar{gap:4px;padding-left:12px;padding-right:12px}
+  .navbtn{width:44px}
+  .bottom-bal strong{font-size:19px}
+  .monthrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+  .monthbtn{
+    width:46px;height:46px;flex:0 0 auto;border:1.5px solid #111;border-radius:50%;
+    background:#dedede;color:#111;font-size:22px;font-weight:700;display:grid;place-items:center;padding:0;
+  }
+  .monthbtn:active{background:#d4d4d4}
+  .monthlabel{font-size:22px;font-weight:780;letter-spacing:-.035em;text-align:center}
+  .leftcard{
+    margin-top:12px;background:#070707;color:#f2f2f2;border-radius:16px;padding:18px 16px 16px;
+    position:relative;overflow:hidden;
+  }
+  .leftcard .ghost{position:absolute;right:-40px;bottom:-70px;width:170px;height:170px;opacity:.22;pointer-events:none}
+  .leftcard small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#aaa;font-weight:750}
+  .leftbig{font-size:clamp(44px,12vw,62px);line-height:1.05;letter-spacing:-.055em;font-weight:820;position:relative;z-index:1}
+  .leftsub{font-size:14.5px;line-height:1.45;color:#d8d8d8;font-weight:550;position:relative;z-index:1;max-width:42ch}
+  .brow{
+    border:1.5px solid #151515;border-radius:16px;background:#dedede;padding:14px;margin-top:8px;
+  }
+  .brow-top{display:flex;align-items:center;gap:9px}
+  .brow-name{flex:1;min-width:0;font-size:20px;font-weight:760;letter-spacing:-.035em}
+  .brow-name .pill{margin:0 0 0 8px;vertical-align:2px}
+  .planbtn{
+    border:1.5px solid #111;background:#e6e6e6;color:#111;border-radius:999px;
+    padding:9px 14px;font-size:15px;font-weight:740;min-height:42px;white-space:nowrap;
+  }
+  .planbtn:active{background:#d4d4d4}
+  .planbtn small{display:block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:#555;font-weight:750}
+  .badd{
+    width:42px;height:42px;flex:0 0 auto;border-radius:50%;border:0;background:#070707;color:#f2f2f2;
+    font-size:24px;font-weight:500;line-height:1;display:grid;place-items:center;padding:0;
+  }
+  .badd:active{background:#262626}
+  .brow-meta{display:flex;justify-content:space-between;gap:12px;margin-top:11px;font-size:13.5px;font-weight:600;color:#333}
+  .brow-meta b{color:#000}
+  .brow-meta .over{color:#7a1000}
+  .bbar{height:9px;border:1.5px solid #111;border-radius:999px;margin-top:8px;overflow:hidden;background:#dedede}
+  .bbar i{display:block;height:100%;width:0;background:#0a0a0a;border-radius:999px;transition:width .4s ease}
+  .bbar.over i{background:repeating-linear-gradient(45deg,#0a0a0a 0 7px,#8a8a8a 7px 14px)}
+  .budget-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:14px}
+  .budget-note{font-size:13.5px;line-height:1.5;color:#3d3d3d;font-weight:550;margin:14px 2px 0}
+  @media(max-width:380px){
+    .navbtn{width:40px}
+    .bottom-bal strong{font-size:17px}
+    .plus{width:44px;height:44px}
+    .brow-name{font-size:18px}
+  }
 </style>
 </head>
 <body>
@@ -689,6 +745,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
       </a>
     </div>
+    <button class="budgetpill" id="homeBudget" aria-label="Open budget">Budget →</button>
   </div>
 
 </main>
@@ -735,12 +792,55 @@
   </div>
 </div>
 
+<div class="page" id="budgetPage" hidden aria-label="Budget">
+  <div class="page-shell">
+    <h2 class="page-title">Budget</h2>
+    <div class="monthrow">
+      <button class="monthbtn" id="monthPrev" aria-label="Previous month">‹</button>
+      <div class="monthlabel" id="monthLabel">Month</div>
+      <button class="monthbtn" id="monthNext" aria-label="Next month">›</button>
+    </div>
+
+    <div class="leftcard">
+      <svg class="ghost" viewBox="0 0 200 200" aria-hidden="true"><path fill="none" stroke="#eee" stroke-width="2" d="M100 0 C101 32 105 68 112 84 C132 76 162 60 192 50 C160 66 134 90 124 106 C108 118 103 150 100 200 C96 166 92 140 88 118 C62 126 34 140 8 152 C36 132 56 112 74 100 C54 84 32 66 8 50 C40 60 70 76 88 84 C94 56 97 28 100 0 Z"/></svg>
+      <small id="leftLabel">Left to budget</small>
+      <div class="leftbig" id="leftBig">$0</div>
+      <div class="leftsub" id="leftSub">Plan your income, then give every dollar a job.</div>
+    </div>
+
+    <section aria-label="Income">
+      <div class="sechead"><h2>Income</h2><span class="note">tap planned to edit</span></div>
+      <div class="brow">
+        <div class="brow-top">
+          <div class="brow-name">Money in</div>
+          <button class="planbtn" id="incomePlanBtn" aria-label="Edit planned income"><small>Planned</small><span id="incomePlanned">$0</span></button>
+        </div>
+        <div class="brow-meta"><span>Received <b id="incomeReceived">$0</b></span><span id="incomeLeft"></span></div>
+        <div class="bbar" aria-hidden="true"><i id="incomeBar"></i></div>
+      </div>
+    </section>
+
+    <section aria-label="Budget categories">
+      <div class="sechead"><h2>Plan</h2><span class="note" id="planNote">planned vs spent</span></div>
+      <div id="budgetRows"></div>
+      <div class="budget-actions">
+        <button class="ghostbtn" id="starterBtn">starter split</button>
+        <button class="ghostbtn" id="copyMonthBtn">copy last month</button>
+      </div>
+      <p class="budget-note" id="budgetNote">Tap a planned amount to change it. Tap + on a row to log spending there. Spent counts the money out you log this month — Supplies counts Shoe supplies, and Transport &amp; School count as Other.</p>
+    </section>
+  </div>
+</div>
+
 <nav class="bottombar" aria-label="Main">
   <button class="navbtn" id="navHome" aria-label="Home" aria-current="page">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9.5h11V10"/></svg>
   </button>
   <button class="navbtn" id="navStats" aria-label="Stats">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V11"/><path d="M12 20V5"/><path d="M19 20v-7"/></svg>
+  </button>
+  <button class="navbtn" id="navBudget" aria-label="Budget">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5Z"/><path d="M15.5 12h.01" stroke-width="2.6"/><path d="M20 10h-4.5a2 2 0 0 0 0 4H20"/></svg>
   </button>
   <div class="bottom-bal"><small>Balance</small><strong id="bottomBal">$0.00</strong></div>
   <button class="navbtn" id="navSearch" aria-label="Search">
@@ -806,6 +906,12 @@
     <p style="margin:12px 2px 0;color:#3d3d3d;font-size:14.5px;line-height:1.45">Your progress is your balance growing toward this number.</p>
   </div>
 
+  <div id="planFields" hidden>
+    <label class="flabel" for="planAmount" id="planLabel">Planned amount</label>
+    <div class="amountwrap"><span>$</span><input id="planAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0" /></div>
+    <p id="planHint" style="margin:12px 2px 0;color:#3d3d3d;font-size:14.5px;line-height:1.45"></p>
+  </div>
+
   <div class="err" id="err" role="alert"></div>
   <button class="savebtn" id="saveBtn">save</button>
   <div class="rowbtns">
@@ -820,7 +926,7 @@
   var KEY = "manage-money-v1";
   var CATS = {
     "in":  ["Job","Shoe cleaning","Gift","Selling","Other income"],
-    "out": ["Food","Shoe supplies","Transport","School","Fun","Other"]
+    "out": ["Save","Give","Food","Shoe supplies","Fun","Transport","School","Other"]
   };
   var state = load();
   var filter = "all";
@@ -830,16 +936,19 @@
   var formCat = "Job";
   var deleteArmed = false;
   var currentDetail = null;
+  var planKey = null; // "income" or a budget category
+  var _now = new Date();
+  var budgetY = _now.getFullYear(), budgetM = _now.getMonth(); // 0-11
 
   function load(){
     try{
       var raw = localStorage.getItem(KEY);
       if(raw){
         var p = JSON.parse(raw);
-        if(p && Array.isArray(p.tx)) return { tx:p.tx, goal:(typeof p.goal==="number" && p.goal>0)?p.goal:100, seq:(typeof p.seq==="number")?p.seq:p.tx.length, tasks:(p.tasks && typeof p.tasks==="object")?p.tasks:{} };
+        if(p && Array.isArray(p.tx)) return { tx:p.tx, goal:(typeof p.goal==="number" && p.goal>0)?p.goal:100, seq:(typeof p.seq==="number")?p.seq:p.tx.length, tasks:(p.tasks && typeof p.tasks==="object")?p.tasks:{}, budgets:(p.budgets && typeof p.budgets==="object")?p.budgets:{} };
       }
     }catch(e){}
-    return { tx:[], goal:100, seq:0, tasks:{} };
+    return { tx:[], goal:100, seq:0, tasks:{}, budgets:{} };
   }
   function save(){
     try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
@@ -990,7 +1099,109 @@
       });
     }
     renderSearch();
+    renderBudget();
     if(currentDetail && !$("detail").hidden) renderDetail();
+  }
+
+  /* ---------- budget (EveryDollar-style) ---------- */
+  var BUDGET_CATS = ["Save","Give","Supplies","Food","Fun","Other"];
+  var BUDGET_LOG_CAT = {Save:"Save",Give:"Give",Supplies:"Shoe supplies",Food:"Food",Fun:"Fun",Other:"Other"};
+  var BUDGET_HINT = {
+    income:"What you plan to make this month — jobs, gifts, selling, all of it. Then split it below until left to budget hits $0.",
+    Save:"Money you set aside first. Log it as money out under Save when you move it.",
+    Give:"Giving first, before spending. Log it as money out under Give.",
+    Supplies:"Shoe-cleaning supplies and job costs. Counts money out logged as Shoe supplies.",
+    Food:"Snacks, drinks, eating out — counts money out logged as Food.",
+    Fun:"Games, movies, whatever you enjoy — counts money out logged as Fun.",
+    Other:"Everything else. Counts money out logged as Other, Transport, or School."
+  };
+  function monthKey(y,m){ return y+"-"+String(m+1).padStart(2,"0"); }
+  function budgetFor(key){
+    if(!state.budgets) state.budgets={};
+    var b = state.budgets[key];
+    if(!b || typeof b!=="object") b = state.budgets[key] = {income:0, plans:{}};
+    if(typeof b.income!=="number") b.income=0;
+    if(!b.plans || typeof b.plans!=="object") b.plans={};
+    return b;
+  }
+  function budgetCatOf(txCat){
+    if(txCat==="Save") return "Save";
+    if(txCat==="Give") return "Give";
+    if(txCat==="Shoe supplies") return "Supplies";
+    if(txCat==="Food") return "Food";
+    if(txCat==="Fun") return "Fun";
+    return "Other";
+  }
+  function renderBudget(){
+    if(!$("budgetRows")) return;
+    var key = monthKey(budgetY,budgetM);
+    var b = budgetFor(key);
+    var received=0, spent={}, totalSpent=0;
+    BUDGET_CATS.forEach(function(c){ spent[c]=0; });
+    state.tx.forEach(function(x){
+      if(String(x.date).slice(0,7)!==key) return;
+      if(x.type==="in") received+=x.amount;
+      else { spent[budgetCatOf(x.category)]+=x.amount; totalSpent+=x.amount; }
+    });
+    var totalPlanned=0;
+    BUDGET_CATS.forEach(function(c){ totalPlanned += (+b.plans[c]||0); });
+    var left = b.income - totalPlanned;
+
+    $("monthLabel").textContent = new Date(budgetY,budgetM,1)
+      .toLocaleDateString("en-US",{month:"long",year:"numeric"});
+    $("leftLabel").textContent = left<0 ? "Over-planned" : "Left to budget";
+    $("leftBig").textContent = money(Math.abs(left));
+    $("leftSub").textContent =
+      b.income<=0 ? "Tap Income below and plan what you'll make this month. Then split it until this hits $0."
+      : left>0 ? money(totalPlanned)+" of "+money(b.income)+" planned — give the rest a job below."
+      : left<0 ? "You've planned "+money(Math.abs(left))+" more than your income. Trim a category until this hits $0."
+      : "Every dollar has a job. "+money(totalSpent)+" spent of "+money(totalPlanned)+" planned so far.";
+
+    $("incomePlanned").textContent = money(b.income);
+    $("incomeReceived").textContent = money(received);
+    $("incomeLeft").innerHTML = b.income>0
+      ? (received>=b.income ? "<b>all in</b>" : "<b>"+money(b.income-received)+"</b> still to come")
+      : "";
+    $("incomeBar").style.width = (b.income>0 ? Math.min(100, received/b.income*100) : 0)+"%";
+    $("planNote").textContent = money(totalSpent)+" spent · "+money(totalPlanned)+" planned";
+
+    $("budgetRows").innerHTML = BUDGET_CATS.map(function(c){
+      var planned = +b.plans[c]||0, s = spent[c], remain = planned - s;
+      var pct = planned>0 ? Math.min(100, s/planned*100) : (s>0?100:0);
+      var over = remain<0;
+      var metaRight = planned===0 && s===0 ? "not planned yet"
+        : over ? '<span class="over">over by <b>'+money(Math.abs(remain))+"</b></span>"
+        : "<b>"+money(remain)+"</b> left";
+      return '<div class="brow">'+
+        '<div class="brow-top"><div class="brow-name">'+esc(c)+'</div>'+
+        '<button class="planbtn" data-plan="'+esc(c)+'" aria-label="Edit planned '+esc(c)+'"><small>Planned</small>'+money(planned)+'</button>'+
+        '<button class="badd" data-log="'+esc(c)+'" aria-label="Log spending for '+esc(c)+'">+</button></div>'+
+        '<div class="brow-meta"><span>Spent <b>'+money(s)+'</b></span><span>'+metaRight+'</span></div>'+
+        '<div class="bbar'+(over?" over":"")+'" aria-hidden="true"><i style="width:'+pct+'%"></i></div></div>';
+    }).join("");
+    Array.prototype.forEach.call($("budgetRows").querySelectorAll("[data-plan]"),function(btn){
+      btn.addEventListener("click",function(){ openPlan(btn.getAttribute("data-plan")); });
+    });
+    Array.prototype.forEach.call($("budgetRows").querySelectorAll("[data-log]"),function(btn){
+      btn.addEventListener("click",function(){
+        openAdd({type:"out", category:BUDGET_LOG_CAT[btn.getAttribute("data-log")]});
+      });
+    });
+  }
+  function openPlan(keyName){
+    sheetMode="plan"; editingId=null; planKey=keyName;
+    var b = budgetFor(monthKey(budgetY,budgetM));
+    var cur = keyName==="income" ? b.income : (+b.plans[keyName]||0);
+    $("sheetTitle").textContent = keyName==="income" ? "Planned income" : "Plan "+keyName;
+    $("txFields").hidden=true; $("goalFields").hidden=true; $("planFields").hidden=false;
+    $("planLabel").textContent = "Planned for "+new Date(budgetY,budgetM,1)
+      .toLocaleDateString("en-US",{month:"long",year:"numeric"});
+    $("planHint").textContent = BUDGET_HINT[keyName]||"";
+    $("deleteBtn").hidden=true;
+    $("saveBtn").textContent="save plan";
+    $("planAmount").value = cur ? String(cur) : "";
+    openSheet();
+    setTimeout(function(){ $("planAmount").focus(); $("planAmount").select(); },320);
   }
 
   /* ---------- pages: home / stats / search ---------- */
@@ -998,7 +1209,7 @@
   var pageTimers = {};
   function showPage(name, scrollId){
     currentPage = name;
-    [["stats","statsPage"],["search","searchPage"]].forEach(function(p){
+    [["stats","statsPage"],["search","searchPage"],["budget","budgetPage"]].forEach(function(p){
       var el = $(p[1]);
       if(p[0] === name){
         if(pageTimers[p[0]]){ clearTimeout(pageTimers[p[0]]); pageTimers[p[0]] = null; }
@@ -1011,7 +1222,7 @@
         })(el, p[0]);
       }
     });
-    [["home","navHome"],["stats","navStats"],["search","navSearch"]].forEach(function(p){
+    [["home","navHome"],["stats","navStats"],["search","navSearch"],["budget","navBudget"]].forEach(function(p){
       if(p[0] === name) $(p[1]).setAttribute("aria-current","page");
       else $(p[1]).removeAttribute("aria-current");
     });
@@ -1100,7 +1311,7 @@
   function openAdd(preset){
     sheetMode="add"; editingId=null;
     $("sheetTitle").textContent="Add money";
-    $("txFields").hidden=false; $("goalFields").hidden=true;
+    $("txFields").hidden=false; $("goalFields").hidden=true; $("planFields").hidden=true;
     $("deleteBtn").hidden=true;
     $("saveBtn").textContent="save";
     $("amount").value=""; $("note").value=""; $("date").value=todayStr();
@@ -1116,7 +1327,7 @@
     if(!x) return;
     sheetMode="edit"; editingId=id;
     $("sheetTitle").textContent="Edit entry";
-    $("txFields").hidden=false; $("goalFields").hidden=true;
+    $("txFields").hidden=false; $("goalFields").hidden=true; $("planFields").hidden=true;
     $("deleteBtn").hidden=false;
     $("saveBtn").textContent="save changes";
     $("amount").value=String(x.amount);
@@ -1129,7 +1340,7 @@
   function openGoal(){
     sheetMode="goal"; editingId=null;
     $("sheetTitle").textContent="Savings goal";
-    $("txFields").hidden=true; $("goalFields").hidden=false;
+    $("txFields").hidden=true; $("goalFields").hidden=false; $("planFields").hidden=true;
     $("deleteBtn").hidden=true;
     $("saveBtn").textContent="save goal";
     $("goalAmount").value=String(state.goal);
@@ -1142,6 +1353,15 @@
     return Math.round(n*100)/100;
   }
   function onSave(){
+    if(sheetMode==="plan"){
+      var raw=$("planAmount").value.trim();
+      var pv = raw==="" ? 0 : parseFloat(raw.replace(/[$,\s]/g,""));
+      if(!isFinite(pv)||pv<0){ $("err").textContent="Put in $0 or more."; $("planAmount").focus(); return; }
+      pv=Math.round(pv*100)/100;
+      var bb=budgetFor(monthKey(budgetY,budgetM));
+      if(planKey==="income") bb.income=pv; else bb.plans[planKey]=pv;
+      save(); render(); closeSheet(); return;
+    }
     if(sheetMode==="goal"){
       var g=parseAmount($("goalAmount").value);
       if(g===null){ $("err").textContent="Put in a goal bigger than $0."; return; }
@@ -1309,6 +1529,43 @@
   $("navHome").addEventListener("click",function(){ showPage("home"); });
   $("navStats").addEventListener("click",function(){ showPage("stats"); });
   $("navSearch").addEventListener("click",function(){ showPage("search"); });
+  $("navBudget").addEventListener("click",function(){ showPage("budget"); });
+  $("homeBudget").addEventListener("click",function(){ showPage("budget"); });
+  $("incomePlanBtn").addEventListener("click",function(){ openPlan("income"); });
+  $("monthPrev").addEventListener("click",function(){
+    budgetM--; if(budgetM<0){ budgetM=11; budgetY--; } renderBudget();
+  });
+  $("monthNext").addEventListener("click",function(){
+    budgetM++; if(budgetM>11){ budgetM=0; budgetY++; } renderBudget();
+  });
+  $("starterBtn").addEventListener("click",function(){
+    var b=budgetFor(monthKey(budgetY,budgetM));
+    if(!(b.income>0)){ openPlan("income"); return; }
+    var split={Save:.20,Give:.10,Supplies:.15,Food:.20,Fun:.20,Other:.15};
+    var assigned=0;
+    BUDGET_CATS.forEach(function(c){
+      if(c==="Other") return;
+      b.plans[c]=Math.round(b.income*split[c]);
+      assigned+=b.plans[c];
+    });
+    b.plans.Other=Math.max(0,Math.round((b.income-assigned)*100)/100);
+    save(); render();
+    $("budgetNote").textContent="Starter split filled in — Save 20%, Give 10%, Supplies 15%, Food 20%, Fun 20%, Other the rest. Tap any planned amount to make it yours.";
+  });
+  $("copyMonthBtn").addEventListener("click",function(){
+    var py=budgetY, pm=budgetM-1; if(pm<0){ pm=11; py--; }
+    var prev=state.budgets && state.budgets[monthKey(py,pm)];
+    if(!prev || (!(prev.income>0) && !Object.keys(prev.plans||{}).length)){
+      $("budgetNote").textContent="Nothing planned last month to copy yet. Plan this month, and next month you can copy it in one tap.";
+      return;
+    }
+    var b=budgetFor(monthKey(budgetY,budgetM));
+    b.income=prev.income||0;
+    b.plans={};
+    BUDGET_CATS.forEach(function(c){ b.plans[c]=+(prev.plans||{})[c]||0; });
+    save(); render();
+    $("budgetNote").textContent="Copied last month's plan. Tap any planned amount to tweak it.";
+  });
   $("searchInput").addEventListener("input",renderSearch);
   $("typeIn").addEventListener("click",function(){ setType("in"); });
   $("typeOut").addEventListener("click",function(){ setType("out"); });
@@ -1318,7 +1575,7 @@
   $("scrim").addEventListener("click",closeSheet);
   document.addEventListener("keydown",function(e){
     if(e.key==="Escape"){ if(!$("sheet").hidden) closeSheet(); else if(!$("detail").hidden) closeDetail(); else if(currentPage!=="home") showPage("home"); }
-    if(e.key==="Enter"&&!$("sheet").hidden&&(document.activeElement===$("amount")||document.activeElement===$("goalAmount")||document.activeElement===$("note"))) onSave();
+    if(e.key==="Enter"&&!$("sheet").hidden&&(document.activeElement===$("amount")||document.activeElement===$("goalAmount")||document.activeElement===$("note")||document.activeElement===$("planAmount"))) onSave();
   });
   Array.prototype.forEach.call($("filters").querySelectorAll(".chip"),function(b){
     b.addEventListener("click",function(){
