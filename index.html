@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#dedede" />
-<script>(function(){try{var t=localStorage.getItem("manage-money-theme");if(t!=="light"&&t!=="dark")t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#151515":"#dedede");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+<script>(function(){try{var t=localStorage.getItem("manage-money-theme");if(t!=="light"&&t!=="dark")t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#151515":"#dedede");}catch(e){document.documentElement.setAttribute("data-theme","light");}try{if(!window.matchMedia||!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("splash-on");}catch(e){}})();</script>
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -1080,12 +1080,70 @@
   .sheet{will-change:transform}
   .sheet.dragging,.scrim.dragging{transition:none!important}
 
+  /* ===== opening splash: star logo center, then flies home =====
+     On open the star sits big in the middle of the screen on the
+     plain grey, then glides up into its home spot on the four
+     cards while the home screen rises in underneath it. The
+     overlay only exists while html.splash-on is set (added in
+     <head>, skipped for reduced motion), so with no JS — or
+     reduced motion — the app just opens normally. */
+  .splash{
+    position:fixed;inset:0;z-index:60;display:none;place-items:center;
+    background:#dedede;transition:background-color .55s ease;
+    touch-action:none;
+  }
+  html.splash-on .splash{display:grid}
+  html[data-theme="dark"] .splash{background:#151515}
+  .splash-star{
+    width:min(58vw,240px);height:auto;aspect-ratio:1;
+    will-change:transform;
+  }
+  .splash-star path{fill:#070707}
+  html[data-theme="dark"] .splash-star path{fill:#f2f2f2}
+  html.splash-on .splash-star{animation:splashIn .5s cubic-bezier(.22,1,.36,1) both}
+  .splash-star.flying{animation:none}
+  @keyframes splashIn{
+    from{opacity:0;transform:scale(.7) rotate(-10deg)}
+    to{opacity:1;transform:scale(1) rotate(0)}
+  }
+  /* home waits hidden under the splash (base entrance animations
+     are held off so they don't finish behind the overlay) */
+  html.splash-on .shell>*,html.splash-on .themebtn,html.splash-on .bottombar{opacity:0}
+  html.splash-on h1,html.splash-on .grid .card,html.splash-on .addbtn,
+  html.splash-on .eventwrap,html.splash-on .themebtn,html.splash-on .bottombar,
+  html.splash-on .sparkle{animation:none;opacity:0}
+  /* reveal: backdrop melts away, home rises as the star flies in.
+     The grid itself only fades (no transform) so the star's
+     landing spot doesn't move mid-flight. */
+  html.splash-reveal .splash{background:transparent;pointer-events:none}
+  html[data-theme="dark"].splash-reveal .splash{background:transparent}
+  html.splash-reveal h1{animation:rise .55s cubic-bezier(.22,1,.36,1) both}
+  html.splash-reveal .gridwrap{opacity:1;transition:opacity .35s ease}
+  html.splash-reveal .grid .card{animation:rise .55s cubic-bezier(.22,1,.36,1) both}
+  html.splash-reveal .grid .card:nth-child(1){animation-delay:.04s}
+  html.splash-reveal .grid .card:nth-child(2){animation-delay:.1s}
+  html.splash-reveal .grid .card:nth-child(3){animation-delay:.16s}
+  html.splash-reveal .grid .card:nth-child(4){animation-delay:.22s}
+  html.splash-reveal .addbtn{animation:rise .55s cubic-bezier(.22,1,.36,1) .2s both}
+  html.splash-reveal .eventwrap{animation:rise .55s cubic-bezier(.22,1,.36,1) .27s both}
+  html.splash-reveal .themebtn{animation:rise .5s cubic-bezier(.22,1,.36,1) .12s both}
+  html.splash-reveal .bottombar{opacity:1;animation:barIn .55s cubic-bezier(.22,1,.36,1) .08s both}
+  /* landed: splash classes come off, home rests in its normal
+     state with no entrance animation left to replay */
+  html.splash-done h1,html.splash-done .grid .card,html.splash-done .addbtn,
+  html.splash-done .eventwrap,html.splash-done .themebtn,html.splash-done .bottombar,
+  html.splash-done .sparkle{animation:none;opacity:1}
+  html.splash-done .gridwrap{opacity:1}
+
   @media(prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
   }
 </style>
 </head>
 <body>
+<div class="splash" id="splash" aria-hidden="true">
+  <svg class="splash-star" viewBox="0 0 200 200"><path d="M100 0 C101 32 105 68 112 84 C132 76 162 60 192 50 C160 66 134 90 124 106 C108 118 103 150 100 200 C96 166 92 140 88 118 C62 126 34 140 8 152 C36 132 56 112 74 100 C54 84 32 66 8 50 C40 60 70 76 88 84 C94 56 97 28 100 0 Z"/></svg>
+</div>
 <main class="shell" id="top">
   <h1><span>Manage</span><span>money</span></h1>
 
@@ -2736,6 +2794,68 @@
   }
 
   render();
+})();
+</script>
+<script>
+/* Opening splash: the star logo starts in the middle of the
+   screen, then flies into its home spot on the four cards.
+   Tap (or resize/rotate) skips straight to the home screen. */
+(function(){
+  var root = document.documentElement;
+  var splash = document.getElementById("splash");
+  if(!splash) return;
+  if(!root.classList.contains("splash-on")){ splash.remove(); return; }
+  var star = splash.querySelector(".splash-star");
+  var home = document.querySelector(".sparkle");
+  var done = false, flight = null, timers = [];
+
+  function finish(){
+    if(done) return;
+    done = true;
+    timers.forEach(clearTimeout);
+    if(flight){ try{ flight.cancel(); }catch(e){} }
+    root.classList.add("splash-done");
+    root.classList.remove("splash-on", "splash-reveal");
+    splash.remove();
+  }
+
+  function flyHome(){
+    if(done) return;
+    if(!star || !home || !star.animate){ finish(); return; }
+    var from = star.getBoundingClientRect();
+    var to = home.getBoundingClientRect();
+    if(!from.width || !to.width){ finish(); return; }
+    var dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+    var dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+    var scale = to.width / from.width;
+    var midScale = 1 + (scale - 1) * .55;
+    root.classList.add("splash-reveal");
+    star.classList.add("flying");
+    flight = star.animate([
+      { transform: "translate(0px,0px) scale(1) rotate(0deg)" },
+      { transform: "translate(" + (dx * .55) + "px," + (dy * .55) + "px) scale(" + midScale + ") rotate(-7deg)", offset: .55 },
+      { transform: "translate(" + dx + "px," + dy + "px) scale(" + scale + ") rotate(0deg)" }
+    ], { duration: 650, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" });
+    if(flight.finished && flight.finished.then){
+      flight.finished.then(finish, finish);
+    } else {
+      timers.push(setTimeout(finish, 700));
+    }
+  }
+
+  splash.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    finish();
+    /* swallow the tap's click so it can't land on a card underneath */
+    var swallow = function(ev){ ev.stopPropagation(); ev.preventDefault(); };
+    document.addEventListener("click", swallow, true);
+    setTimeout(function(){ document.removeEventListener("click", swallow, true); }, 450);
+  });
+  window.addEventListener("resize", finish);
+  /* let the star settle in the center, then send it home;
+     hard fallback so the splash can never get stuck */
+  timers.push(setTimeout(flyHome, 620));
+  timers.push(setTimeout(finish, 2200));
 })();
 </script>
 </body>
