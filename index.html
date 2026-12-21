@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<meta name="color-scheme" content="light" />
+<meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#dedede" />
+<script>(function(){try{var t=localStorage.getItem("manage-money-theme");if(t!=="light"&&t!=="dark")t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#151515":"#dedede");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -799,6 +800,274 @@
   .viewer img{max-width:100%;max-height:86dvh;border-radius:14px;object-fit:contain}
   .viewer button{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:46px;height:46px;border-radius:50%;border:0;background:#eee;color:#000;font-size:22px;font-weight:700}
   .viewer p{position:absolute;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:0;right:0;text-align:center;color:#ccc;font-size:13px;font-weight:600;margin:0}
+
+  /* ===== light / dark + smooth ===== */
+  html[data-theme="light"]{color-scheme:light}
+  html[data-theme="dark"]{color-scheme:dark}
+  ::selection{background:#0a0a0a;color:#f2f2f2}
+  html[data-theme="dark"] ::selection{background:#f2f2f2;color:#0a0a0a}
+
+  /* theme toggle: fixed top-right, hides while the detail view is up
+     (its pencil lives there) and under the sheet scrim */
+  .themebtn{
+    position:fixed;z-index:28;
+    top:calc(12px + env(safe-area-inset-top,0px));
+    right:max(14px,calc(50% - 310px + 14px));
+    width:44px;height:44px;border-radius:50%;padding:0;
+    border:1.5px solid #151515;background:#dedede;color:#0a0a0a;
+    display:grid;place-items:center;
+    transition:background-color .35s ease,color .35s ease,border-color .35s ease,
+      transform .18s cubic-bezier(.34,1.4,.64,1),opacity .25s ease;
+    animation:rise .55s cubic-bezier(.22,1,.36,1) .18s both;
+  }
+  .themebtn:active{transform:scale(.9)}
+  .themebtn svg{width:21px;height:21px;grid-area:1/1;
+    transition:opacity .3s ease,transform .45s cubic-bezier(.34,1.4,.64,1)}
+  .themebtn .ic-sun{opacity:0;transform:rotate(90deg) scale(.5)}
+  .themebtn .ic-moon{opacity:1;transform:rotate(0) scale(1)}
+  html[data-theme="dark"] .themebtn .ic-sun{opacity:1;transform:rotate(0) scale(1)}
+  html[data-theme="dark"] .themebtn .ic-moon{opacity:0;transform:rotate(-90deg) scale(.5)}
+  body.locked .themebtn{opacity:0;pointer-events:none}
+
+  /* every surface eases between themes instead of snapping */
+  body,.shell,.page,.detail,.sheet,.card,.panel,.tx,.eventcard,.actiontile,
+  .chip,.catpill,.pill,.seg button,.ghostbtn,.addbtn,.savebtn,.plus,.navbtn,
+  .monthbtn,.planbtn,.badd,.budgetpill,.blackpill,.bottombar,.finish,.pencil,
+  .brow,.goalrow,.ins-cat,.ins-tip,.leftcard,.ins-top,.newgoal,.receiptbtn,
+  .textin,.amountwrap,.searchin,.event-badge,.avatar,.datepill,.grab,
+  .goalrow-btns button,.receiptprev .rrow button,.empty,.bar,.bbar,.ins-track{
+    transition:background-color .35s ease,color .35s ease,border-color .35s ease,
+      transform .18s cubic-bezier(.34,1.4,.64,1),opacity .3s ease;
+  }
+  .sparkle path,.ghost path{transition:fill .35s ease,stroke .35s ease}
+  .sub,.tx .meta,.event-sub,.actiontile .action-info,.sechead .note,.flabel,
+  .legend,.searchnote,.budget-note,.ins-note,.ins-cat-meta,.ins-tip-text,
+  .brow-meta,.goalrow-meta,.receiptnote,.empty p,.detail-desc{
+    transition:color .35s ease;
+  }
+  .bar i,.bbar i,.ins-track i{transition:width .55s cubic-bezier(.22,1,.36,1),background-color .35s ease}
+
+  /* springy press feedback everywhere */
+  .card:active{transform:scale(.985)}
+  .tx:active,.eventcard:active,.actiontile:active{transform:scale(.98)}
+  .addbtn:active,.savebtn:active{transform:scale(.98)}
+  .chip:active,.seg button:active,.ghostbtn:active,.planbtn:active,
+  .budgetpill:active,.goalrow-btns button:active,.receiptprev .rrow button:active{transform:scale(.96)}
+  .monthbtn:active,.badd:active,.pencil:active,.avatar:active{transform:scale(.9)}
+  .plus:active{transform:scale(.9) rotate(90deg)}
+  .navbtn:active{transform:scale(.88)}
+  .navbtn svg{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+  .navbtn[aria-current="page"] svg{transform:scale(1.14)}
+  .finish:active{transform:translateX(-50%) scale(.995)}
+
+  /* pages + detail slide up and settle, sheet springs */
+  .page,.detail{
+    transform:translateY(18px);
+    transition:opacity .34s ease,transform .42s cubic-bezier(.22,1,.36,1),
+      background-color .35s ease,color .35s ease;
+  }
+  .page.open,.detail.open{transform:translateY(0)}
+  .sheet{transition:transform .44s cubic-bezier(.32,.72,0,1),
+    background-color .35s ease,color .35s ease,border-color .35s ease}
+  .scrim{transition:opacity .32s ease}
+  .viewer{animation:fadeIn .25s ease both}
+  .viewer img{animation:viewerPop .38s cubic-bezier(.22,1,.36,1) both}
+
+  /* entrance choreography */
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes viewerPop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+  @keyframes starPop{
+    from{opacity:0;transform:translate(-50%,-50%) scale(.6) rotate(-14deg)}
+    to{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}
+  }
+  @keyframes barUp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  @keyframes numPop{0%{transform:scale(1)}35%{transform:scale(1.07)}100%{transform:scale(1)}}
+  h1{animation:rise .6s cubic-bezier(.22,1,.36,1) both}
+  .grid .card{animation:rise .6s cubic-bezier(.22,1,.36,1) both}
+  .grid .card:nth-child(1){animation-delay:.05s}
+  .grid .card:nth-child(2){animation-delay:.11s}
+  .grid .card:nth-child(3){animation-delay:.17s}
+  .grid .card:nth-child(4){animation-delay:.23s}
+  .sparkle{animation:starPop .7s cubic-bezier(.34,1.4,.64,1) .2s both}
+  .addbtn{animation:rise .6s cubic-bezier(.22,1,.36,1) .28s both}
+  .eventwrap{animation:rise .6s cubic-bezier(.22,1,.36,1) .34s both}
+  .bottombar{animation:barIn .6s cubic-bezier(.22,1,.36,1) .15s both}
+  @keyframes barIn{
+    from{transform:translate(-50%,110%)}
+    to{transform:translate(-50%,0)}
+  }
+  .big.pop{animation:numPop .45s cubic-bezier(.34,1.4,.64,1);transform-origin:left center}
+  .bottom-bal strong.pop{animation:numPop .45s cubic-bezier(.34,1.4,.64,1)}
+
+  /* content staggers in when a page opens / a list re-renders */
+  .page.open .page-shell>*{animation:rise .5s cubic-bezier(.22,1,.36,1) both}
+  .page.open .page-shell>*:nth-child(2){animation-delay:.05s}
+  .page.open .page-shell>*:nth-child(3){animation-delay:.1s}
+  .page.open .page-shell>*:nth-child(4){animation-delay:.15s}
+  .page.open .page-shell>*:nth-child(5){animation-delay:.2s}
+  .page.open .page-shell>*:nth-child(6){animation-delay:.25s}
+  .detail.open .detail-card{animation:rise .5s cubic-bezier(.22,1,.36,1) .05s both}
+  .detail.open .actiontile{animation:rise .5s cubic-bezier(.22,1,.36,1) both}
+  .detail.open .actiontile:nth-child(1){animation-delay:.12s}
+  .detail.open .actiontile:nth-child(2){animation-delay:.17s}
+  .detail.open .actiontile:nth-child(3){animation-delay:.22s}
+  .detail.open .actiontile:nth-child(4){animation-delay:.27s}
+  #history .tx,#budgetRows .brow,#insightsBody>*{animation:rise .45s cubic-bezier(.22,1,.36,1) both}
+  #history .tx:nth-child(2),#budgetRows .brow:nth-child(2),#insightsBody>*:nth-child(2){animation-delay:.04s}
+  #history .tx:nth-child(3),#budgetRows .brow:nth-child(3),#insightsBody>*:nth-child(3){animation-delay:.08s}
+  #history .tx:nth-child(4),#budgetRows .brow:nth-child(4),#insightsBody>*:nth-child(4){animation-delay:.12s}
+  #history .tx:nth-child(5),#budgetRows .brow:nth-child(5),#insightsBody>*:nth-child(5){animation-delay:.16s}
+  #history .tx:nth-child(6),#budgetRows .brow:nth-child(6),#insightsBody>*:nth-child(6){animation-delay:.2s}
+  .bars i{animation:barUp .55s cubic-bezier(.22,1,.36,1) both;transform-origin:bottom}
+  .day:nth-child(2) .bars i{animation-delay:.04s}
+  .day:nth-child(3) .bars i{animation-delay:.08s}
+  .day:nth-child(4) .bars i{animation-delay:.12s}
+  .day:nth-child(5) .bars i{animation-delay:.16s}
+  .day:nth-child(6) .bars i{animation-delay:.2s}
+  .day:nth-child(7) .bars i{animation-delay:.24s}
+
+  /* ===== dark mode: the same monochrome look, inverted ===== */
+  html[data-theme="dark"] body{background:#151515;color:#f2f2f2}
+  html[data-theme="dark"] .shell{background:#151515;border-color:#2c2c2c}
+  html[data-theme="dark"] .page,html[data-theme="dark"] .detail{background:#151515;color:#f2f2f2}
+  html[data-theme="dark"] .page-shell,html[data-theme="dark"] .detail-shell{border-color:#2c2c2c}
+  html[data-theme="dark"] .themebtn{background:#1b1b1b;border-color:#dcdcdc;color:#f2f2f2}
+  html[data-theme="dark"] button:focus-visible,
+  html[data-theme="dark"] input:focus-visible{outline-color:#f2f2f2}
+  html[data-theme="dark"] .amountwrap:focus-within{outline-color:#f2f2f2}
+  html[data-theme="dark"] .sparkle path{fill:#f2f2f2}
+  html[data-theme="dark"] .ghost path{stroke:#e8e8e8}
+  html[data-theme="dark"] .leftcard .ghost path,
+  html[data-theme="dark"] .ins-top .ghost path{stroke:#111}
+
+  html[data-theme="dark"] .card,html[data-theme="dark"] .panel,
+  html[data-theme="dark"] .tx,html[data-theme="dark"] .eventcard,
+  html[data-theme="dark"] .detail-card,html[data-theme="dark"] .actiontile,
+  html[data-theme="dark"] .brow,html[data-theme="dark"] .goalrow,
+  html[data-theme="dark"] .ins-cat,html[data-theme="dark"] .ins-tip{
+    background:#1b1b1b;border-color:#dcdcdc;color:#f2f2f2;
+  }
+  html[data-theme="dark"] .card:active,html[data-theme="dark"] .tx:active,
+  html[data-theme="dark"] .eventcard:active,html[data-theme="dark"] .actiontile:active,
+  html[data-theme="dark"] .ins-cat:active{background:#262626}
+  html[data-theme="dark"] .pill,html[data-theme="dark"] .datepill,
+  html[data-theme="dark"] .event-badge,html[data-theme="dark"] .ins-cat-pct,
+  html[data-theme="dark"] .goalrow-pct,html[data-theme="dark"] .ins-delta{
+    background:#2e2e2e;color:#eee;
+  }
+  html[data-theme="dark"] .sub,html[data-theme="dark"] .event-sub,
+  html[data-theme="dark"] .actiontile .action-info,html[data-theme="dark"] .legend,
+  html[data-theme="dark"] .brow-meta,html[data-theme="dark"] .goalrow-meta,
+  html[data-theme="dark"] .ins-note,html[data-theme="dark"] .ins-tip-text{color:#b5b5b5}
+  html[data-theme="dark"] .sub b,html[data-theme="dark"] .actiontile .action-info b,
+  html[data-theme="dark"] .brow-meta b,html[data-theme="dark"] .goalrow-meta b,
+  html[data-theme="dark"] .ins-note b,html[data-theme="dark"] .ins-tip-text b{color:#fff}
+  html[data-theme="dark"] .tx .meta,html[data-theme="dark"] .sechead .note,
+  html[data-theme="dark"] .flabel,html[data-theme="dark"] .searchnote,
+  html[data-theme="dark"] .ins-cat-meta{color:#9a9a9a}
+  html[data-theme="dark"] .budget-note,html[data-theme="dark"] .empty p{color:#b5b5b5}
+  html[data-theme="dark"] .detail-desc{color:#d8d8d8}
+  html[data-theme="dark"] .receiptnote,html[data-theme="dark"] .planbtn small,
+  html[data-theme="dark"] .ins-cmp-name span{color:#9a9a9a}
+  html[data-theme="dark"] .sheet p{color:#b5b5b5!important}
+  html[data-theme="dark"] .err,html[data-theme="dark"] .brow-meta .over{color:#ff9d8a}
+
+  /* black pieces flip to light */
+  html[data-theme="dark"] .addbtn,html[data-theme="dark"] .savebtn,
+  html[data-theme="dark"] .budgetpill,html[data-theme="dark"] .badd,
+  html[data-theme="dark"] .goalrow-btns .goal-add,html[data-theme="dark"] .ins-tip-num,
+  html[data-theme="dark"] .avatar,html[data-theme="dark"] .danger.armed,
+  html[data-theme="dark"] .ins-delta.bad{
+    background:#f2f2f2;color:#0a0a0a;border-color:#f2f2f2;
+  }
+  html[data-theme="dark"] .addbtn:active,html[data-theme="dark"] .budgetpill:active,
+  html[data-theme="dark"] .badd:active,html[data-theme="dark"] .goalrow-btns .goal-add:active{
+    background:#d9d9d9;
+  }
+  html[data-theme="dark"] .leftcard,html[data-theme="dark"] .ins-top{
+    background:#f2f2f2;color:#0a0a0a;
+  }
+  html[data-theme="dark"] .leftcard small,html[data-theme="dark"] .ins-top small{color:#666}
+  html[data-theme="dark"] .leftsub,html[data-theme="dark"] .ins-top-sub{color:#333}
+  html[data-theme="dark"] .ins-top-sub b{color:#000}
+  html[data-theme="dark"] .ins-cmp-row{border-color:#3a3a3a}
+
+  /* bottom bar + finish flip to light, plus flips back to black */
+  html[data-theme="dark"] .bottombar{background:#f2f2f2;color:#0a0a0a}
+  html[data-theme="dark"] .navbtn{color:#8a8a8a}
+  html[data-theme="dark"] .navbtn[aria-current="page"]{color:#000}
+  html[data-theme="dark"] .navbtn:active{background:#d9d9d9}
+  html[data-theme="dark"] .bottom-bal small{color:#666}
+  html[data-theme="dark"] .plus{background:#0a0a0a;color:#f2f2f2}
+  html[data-theme="dark"] .finish{background:#f2f2f2;color:#0a0a0a}
+  html[data-theme="dark"] .finish:active{background:#d9d9d9}
+  html[data-theme="dark"] .blackpill{background:#f2f2f2}
+  html[data-theme="dark"] .blackpill button,html[data-theme="dark"] .blackpill a{color:#0a0a0a}
+  html[data-theme="dark"] .blackpill button:active,
+  html[data-theme="dark"] .blackpill a:active{background:#d9d9d9}
+
+  /* controls, chips, inputs */
+  html[data-theme="dark"] .chip,html[data-theme="dark"] .seg button,
+  html[data-theme="dark"] .ghostbtn,html[data-theme="dark"] .monthbtn,
+  html[data-theme="dark"] .pencil,html[data-theme="dark"] .goalrow-btns button,
+  html[data-theme="dark"] .receiptprev .rrow button{
+    background:#1b1b1b;border-color:#dcdcdc;color:#f2f2f2;
+  }
+  html[data-theme="dark"] .chip:active,html[data-theme="dark"] .ghostbtn:active,
+  html[data-theme="dark"] .monthbtn:active,html[data-theme="dark"] .pencil:active,
+  html[data-theme="dark"] .goalrow-btns button:active,
+  html[data-theme="dark"] .receiptprev .rrow button:active{background:#262626}
+  html[data-theme="dark"] .chip[aria-pressed="true"],
+  html[data-theme="dark"] .seg button[aria-pressed="true"]{
+    background:#f2f2f2;color:#0a0a0a;border-color:#f2f2f2;
+  }
+  html[data-theme="dark"] .catpill{background:#222;border-color:#dcdcdc;color:#f2f2f2}
+  html[data-theme="dark"] .planbtn{background:#262626;border-color:#dcdcdc;color:#f2f2f2}
+  html[data-theme="dark"] .planbtn:active{background:#333}
+  html[data-theme="dark"] .newgoal,html[data-theme="dark"] .receiptbtn{
+    background:#1b1b1b;border-color:#777;color:#f2f2f2;
+  }
+  html[data-theme="dark"] .newgoal:active,html[data-theme="dark"] .receiptbtn:active{background:#262626}
+  html[data-theme="dark"] .amountwrap,html[data-theme="dark"] .textin,
+  html[data-theme="dark"] .searchin{
+    background:#222;border-color:#dcdcdc;color:#f2f2f2;
+  }
+  html[data-theme="dark"] .amountwrap input{color:#f2f2f2}
+  html[data-theme="dark"] input::placeholder{color:#7d7d7d}
+  html[data-theme="dark"] .empty{border-color:#666}
+  html[data-theme="dark"] .tx .thumb,html[data-theme="dark"] .receiptprev img{
+    border-color:#dcdcdc;background:#2e2e2e;
+  }
+
+  /* bars, chart, dots */
+  html[data-theme="dark"] .bar,html[data-theme="dark"] .bbar,
+  html[data-theme="dark"] .ins-track{background:#1b1b1b;border-color:#dcdcdc}
+  html[data-theme="dark"] .bar i,html[data-theme="dark"] .bbar i,
+  html[data-theme="dark"] .ins-track .fill-in{background:#f2f2f2}
+  html[data-theme="dark"] .bbar.over i{
+    background:repeating-linear-gradient(45deg,#f2f2f2 0 7px,#6a6a6a 7px 14px);
+  }
+  html[data-theme="dark"] .ins-track .fill-out{
+    background:repeating-linear-gradient(45deg,#f2f2f2 0 7px,#6a6a6a 7px 14px);
+  }
+  html[data-theme="dark"] .ins-track .fill-grey{background:#7d7d7d}
+  html[data-theme="dark"] .bars .in{background:#f2f2f2}
+  html[data-theme="dark"] .bars .out{border-color:#f2f2f2}
+  html[data-theme="dark"] .legend .li{background:#f2f2f2}
+  html[data-theme="dark"] .legend .lo{border-color:#f2f2f2}
+  html[data-theme="dark"] .tx .dot.in{background:#f2f2f2;color:#0a0a0a}
+  html[data-theme="dark"] .tx .dot.out{border-color:#dcdcdc}
+
+  /* sheet */
+  html[data-theme="dark"] .scrim{background:rgba(0,0,0,.62)}
+  html[data-theme="dark"] .sheet{background:#1a1a1a;color:#f2f2f2;border-color:#dcdcdc;
+    box-shadow:0 -12px 32px rgba(0,0,0,.55)}
+  html[data-theme="dark"] .grab{background:#555}
+
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
 </style>
 </head>
 <body>
@@ -862,6 +1131,11 @@
   </div>
 
 </main>
+
+<button class="themebtn" id="themeBtn" aria-label="Switch to dark mode" aria-pressed="false">
+  <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg>
+  <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg>
+</button>
 
 <div class="page" id="statsPage" hidden aria-label="Stats">
   <div class="page-shell">
@@ -1203,6 +1477,7 @@
       '<span class="meta" style="display:block">'+esc(meta)+'</span></span>'+
       '<span class="amt">'+(x.type==="in"?"+":"−")+money(x.amount)+'</span></button>';
   }
+  var lastBal = null;
   function render(){
     var t = totals(), days = last7();
     var wIn=0,wOut=0; days.forEach(function(d){wIn+=d.inn;wOut+=d.out;});
@@ -1215,6 +1490,13 @@
 
     $("balanceBig").textContent = money(t.bal,true);
     $("bottomBal").textContent = money(t.bal,true);
+    if(lastBal !== null && lastBal !== t.bal){
+      ["balanceBig","bottomBal"].forEach(function(id){
+        var el = $(id);
+        el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+      });
+    }
+    lastBal = t.bal;
     if(state.tx.length===0){
       $("balancePill").textContent="starting at $0";
       $("balanceSub").textContent="Add your first dollar ↓";
@@ -1654,11 +1936,11 @@
       if(p[0] === name){
         if(pageTimers[p[0]]){ clearTimeout(pageTimers[p[0]]); pageTimers[p[0]] = null; }
         el.hidden = false;
-        requestAnimationFrame(function(){ el.classList.add("open"); });
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.classList.add("open"); }); });
       }else if(!el.hidden){
         el.classList.remove("open");
         (function(el, key){
-          pageTimers[key] = setTimeout(function(){ if(currentPage !== key) el.hidden = true; }, 220);
+          pageTimers[key] = setTimeout(function(){ if(currentPage !== key) el.hidden = true; }, 380);
         })(el, p[0]);
       }
     });
@@ -1666,7 +1948,7 @@
       if(p[0] === name) $(p[1]).setAttribute("aria-current","page");
       else $(p[1]).removeAttribute("aria-current");
     });
-    if(name === "search") setTimeout(function(){ $("searchInput").focus(); }, 260);
+    if(name === "search") setTimeout(function(){ $("searchInput").focus(); }, 360);
     if(scrollId){
       setTimeout(function(){
         var t = $(scrollId);
@@ -1727,10 +2009,10 @@
   function openSheet(){
     if(closeTimer){ clearTimeout(closeTimer); closeTimer=null; }
     $("sheet").hidden=false;
-    requestAnimationFrame(function(){
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
       $("scrim").classList.add("open");
       $("sheet").classList.add("open");
-    });
+    }); });
     $("err").textContent="";
     deleteArmed=false;
     var db=$("deleteBtn"); db.textContent="delete"; db.classList.remove("armed");
@@ -1738,7 +2020,7 @@
   function closeSheet(){
     $("scrim").classList.remove("open");
     $("sheet").classList.remove("open");
-    closeTimer=setTimeout(function(){ $("sheet").hidden=true; closeTimer=null; },300);
+    closeTimer=setTimeout(function(){ $("sheet").hidden=true; closeTimer=null; },460);
   }
   function openAdd(preset){
     sheetMode="add"; editingId=null;
@@ -2072,12 +2354,12 @@
     $("detail").hidden = false;
     $("detail").scrollTop = 0;
     document.body.classList.add("locked");
-    requestAnimationFrame(function(){ $("detail").classList.add("open"); });
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ $("detail").classList.add("open"); }); });
   }
   function closeDetail(){
     $("detail").classList.remove("open");
     document.body.classList.remove("locked");
-    detailTimer = setTimeout(function(){ $("detail").hidden=true; currentDetail=null; detailTimer=null; },220);
+    detailTimer = setTimeout(function(){ $("detail").hidden=true; currentDetail=null; detailTimer=null; },380);
   }
   function openStats(filterVal, scrollId){
     if(filterVal){
@@ -2247,6 +2529,35 @@
     var scroller = t && t.closest ? t.closest(".page.open,.detail.open,.sheet.open") : null;
     if(!scroller && e.cancelable) e.preventDefault();
   }, {passive:false});
+
+
+  /* ---------- light / dark ---------- */
+  var THEME_KEY = "manage-money-theme";
+  function applyTheme(t, remember){
+    document.documentElement.setAttribute("data-theme", t);
+    var m = document.querySelector('meta[name="theme-color"]');
+    if(m) m.setAttribute("content", t === "dark" ? "#151515" : "#dedede");
+    var btn = $("themeBtn");
+    btn.setAttribute("aria-pressed", t === "dark");
+    btn.setAttribute("aria-label", t === "dark" ? "Switch to light mode" : "Switch to dark mode");
+    if(remember){ try{ localStorage.setItem(THEME_KEY, t); }catch(e){} }
+  }
+  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light", false);
+  $("themeBtn").addEventListener("click", function(){
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next, true);
+  });
+  /* follow the phone's setting until Stockton picks one himself */
+  if(window.matchMedia){
+    var mq = matchMedia("(prefers-color-scheme: dark)");
+    var onScheme = function(e){
+      var saved = null;
+      try{ saved = localStorage.getItem(THEME_KEY); }catch(err){}
+      if(saved !== "light" && saved !== "dark") applyTheme(e.matches ? "dark" : "light", false);
+    };
+    if(mq.addEventListener) mq.addEventListener("change", onScheme);
+    else if(mq.addListener) mq.addListener(onScheme);
+  }
 
   render();
 })();
