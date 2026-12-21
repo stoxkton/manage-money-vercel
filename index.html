@@ -267,6 +267,36 @@
   .amountwrap,.textin{box-shadow:4px 5px 0 #bcbcbc,4px 5px 0 1.5px #151515}
   .seg button,.ghostbtn{box-shadow:3px 4px 0 #b4b4b4,3px 4px 0 1.5px #151515}
   .savebtn{box-shadow:5px 6px 0 #a8a8a8,5px 6px 0 1.5px #151515,10px 18px 24px rgba(0,0,0,.3)}
+  /* ===== layering fix: title + star sit behind the cards ===== */
+  /* title a little behind: top cards overlap the bottom of "money" */
+  h1{z-index:1;text-shadow:3px 3px 0 rgba(20,20,20,.14)}
+  .gridwrap{z-index:2;margin-top:clamp(-18px,-3vw,-10px)}
+  .grid{gap:12px}
+  /* star above the cards but behind them: top point and sides peek out,
+     the rest hides under the card tops and shows through the center gap */
+  .sparkle{
+    top:0;left:50%;width:86px;height:86px;z-index:0;filter:none;
+    transform:translate(calc(-50% + var(--mx)*5px),calc(-58% + var(--sy)*.02px + var(--my)*4px));
+  }
+  #goalCard h2,#goalCard .pill{margin-left:0}
+  /* back to almost fine: drop the stacked offset layers elsewhere,
+     keep one soft shadow so cards still lift off the blurred shapes */
+  .shell::before{opacity:.34}
+  .shell::after{opacity:.3}
+  .gridwrap::before,.gridwrap::after{opacity:.38}
+  .card,.panel,.tx{box-shadow:0 14px 28px rgba(0,0,0,.18)}
+  .card:active,.tx:active{transform:translate(2px,3px);box-shadow:0 8px 18px rgba(0,0,0,.18)}
+  .addbtn{margin-top:18px;box-shadow:0 14px 28px rgba(0,0,0,.3)}
+  .addbtn:active{transform:translate(2px,3px);box-shadow:0 8px 18px rgba(0,0,0,.28)}
+  section{margin-top:30px}
+  .history{gap:9px}
+  .chip,.catpill,.datepill,.seg button,.ghostbtn,.amountwrap,.textin,.savebtn{box-shadow:none}
+  .chip[aria-pressed="true"]{box-shadow:none}
+  .avatar{box-shadow:0 8px 16px rgba(0,0,0,.28)}
+  .empty{box-shadow:0 12px 24px rgba(0,0,0,.14)}
+  .bottombar{box-shadow:0 -18px 36px rgba(0,0,0,.35)}
+  .plus{box-shadow:none}
+  .sheet{box-shadow:0 -24px 48px rgba(0,0,0,.4)}
 </style>
 </head>
 <body>
