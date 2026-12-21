@@ -371,21 +371,17 @@
     font-size:clamp(46px,12vw,68px);line-height:1;letter-spacing:-.055em;font-weight:800;word-break:break-word;
   }
   .detail-desc{margin:12px 0 2px;font-size:15px;line-height:1.5;color:#222;position:relative;z-index:1;max-width:52ch}
-  .taskgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;position:relative;z-index:1}
-  .task{
-    border:1.5px solid #151515;border-radius:14px;background:#dedede;padding:14px;min-height:152px;
-    display:flex;flex-direction:column;align-items:stretch;
+  .actiongrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;position:relative;z-index:1}
+  .actiontile{
+    border:1.5px solid #151515;border-radius:14px;background:#dedede;color:#0a0a0a;
+    padding:14px;min-height:96px;width:100%;text-align:left;
+    display:flex;flex-direction:column;justify-content:space-between;gap:14px;
   }
-  .task-title{
-    align-self:flex-start;background:none;border:0;padding:0;text-align:left;color:#0a0a0a;
-    font-size:19px;line-height:1.05;letter-spacing:-.03em;font-weight:750;max-width:11ch;
-  }
-  .task-pill{
-    margin-top:auto;border:1.5px solid #111;background:#dedede;color:#111;border-radius:999px;
-    padding:11px 10px;font-size:13.5px;font-weight:600;min-height:42px;width:100%;
-  }
-  .task-pill.done{background:#c7c7c7;border-color:#c7c7c7;color:#333}
-  .task-pill:active{background:#d4d4d4}
+  .actiontile:active{background:#d4d4d4}
+  .actiontile .action-name{font-size:19px;line-height:1.05;letter-spacing:-.03em;font-weight:750;max-width:11ch}
+  .actiontile .action-info{font-size:13.5px;line-height:1.35;color:#333;font-weight:550}
+  .actiontile .action-info b{color:#000}
+  .actiontile .action-arrow{align-self:flex-end;font-size:20px;line-height:1;font-weight:700}
   .finish{
     position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(620px,100%);z-index:26;
     height:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -1006,9 +1002,9 @@
       <p class="detail-desc" id="dDesc"></p>
     </div>
     <div class="goalwrap" id="goalWrap" hidden></div>
-    <div class="taskgrid" id="taskGrid"></div>
+    <div class="actiongrid" id="actionGrid"></div>
   </div>
-  <button class="finish" id="dFinish" aria-label="Back to manage money">done — back</button>
+  <button class="finish" id="dFinish" aria-label="Back to manage money">← back</button>
 </div>
 
 <div class="scrim" id="scrim"></div>
@@ -1128,11 +1124,11 @@
             goals = [{ id:"g1", name:"Savings goal", target:goal,
                        saved:Math.max(0, Math.min(goal, bal)) }];
           }
-          return { tx:p.tx, goal:goal, goals:goals, seq:(typeof p.seq==="number")?p.seq:p.tx.length, tasks:(p.tasks && typeof p.tasks==="object")?p.tasks:{}, budgets:(p.budgets && typeof p.budgets==="object")?p.budgets:{} };
+          return { tx:p.tx, goal:goal, goals:goals, seq:(typeof p.seq==="number")?p.seq:p.tx.length, budgets:(p.budgets && typeof p.budgets==="object")?p.budgets:{} };
         }
       }
     }catch(e){}
-    return { tx:[], goal:100, goals:[{id:"g1",name:"Savings goal",target:100,saved:0}], seq:0, tasks:{}, budgets:{} };
+    return { tx:[], goal:100, goals:[{id:"g1",name:"Savings goal",target:100,saved:0}], seq:0, budgets:{} };
   }
   function save(){
     try{ localStorage.setItem(KEY, JSON.stringify(state)); return true; }
@@ -1944,16 +1940,16 @@
 
   /* ---------- detail page ---------- */
   var DETAIL = {
-    balance:{ title:"Balance", name:"Balance", tasks:[
+    balance:{ title:"Balance", name:"Balance", actions:[
       ["Log money in","add-in"],["Log money out","add-out"],
       ["Check history","history"],["Set savings goal","goal"] ]},
-    week:{ title:"Week", name:"This week", tasks:[
+    week:{ title:"Week", name:"This week", actions:[
       ["Log money in","add-in"],["Log money out","add-out"],
       ["See the chart","chart"],["Check history","history"] ]},
-    job:{ title:"Job", name:"Job", tasks:[
+    job:{ title:"Job", name:"Job", actions:[
       ["Log a job","job-in"],["Log supplies","job-out"],
       ["Job history","job-history"],["Set savings goal","goal"] ]},
-    goal:{ title:"Goal", name:"Savings goal", tasks:[
+    goal:{ title:"Goal", name:"Savings goal", actions:[
       ["New goal","goal-new"],["Log money in","add-in"],
       ["Check balance","balance-detail"],["Check history","history"] ]}
   };
@@ -2008,7 +2004,7 @@
     $("dDesc").textContent = desc;
     var isGoal = currentDetail==="goal";
     $("goalWrap").hidden = !isGoal;
-    $("taskGrid").hidden = isGoal;
+        $("actionGrid").hidden = isGoal;
     if(isGoal){
       $("goalWrap").innerHTML =
         (state.goals||[]).map(function(g){
@@ -2033,25 +2029,39 @@
       });
       $("newGoalBtn").addEventListener("click",function(){ openGoal(null,true); });
     }
-    var allDone = true;
-    $("taskGrid").innerHTML = d.tasks.map(function(task,i){
-      var done = !!state.tasks[currentDetail+":"+i];
-      if(!done) allDone = false;
-      return '<div class="task">'+
-        '<button class="task-title" data-do="'+task[1]+'">'+esc(task[0])+'</button>'+
-        '<button class="task-pill'+(done?" done":"")+'" data-task="'+i+'" aria-pressed="'+done+'">'+
-        (done?"task completed":"complete task")+'</button></div>';
+    function actionInfo(action){
+      if(action==="add-in") return t.tin ? "<b>"+money(t.tin)+"</b> in, all time" : "Nothing in yet";
+      if(action==="add-out") return t.tout ? "<b>"+money(t.tout)+"</b> out, all time" : "Nothing out yet";
+      if(action==="history") return state.tx.length
+        ? "<b>"+state.tx.length+"</b> "+(state.tx.length===1?"entry":"entries")+" logged"
+        : "No entries yet";
+      if(action==="goal") return gt.count
+        ? "<b>"+Math.floor(pct)+"%</b> · "+money(gt.saved)+" of "+money(gt.target)
+        : "No goal yet";
+      if(action==="chart") return (wIn||wOut)
+        ? "Net <b>"+signed(wNet)+"</b> · last 7 days"
+        : "Nothing this week yet";
+      if(action==="job-in") return t.jobs
+        ? "<b>"+t.jobs+"</b> "+(t.jobs===1?"job":"jobs")+" · "+money(t.jobIn)+" earned"
+        : "No jobs logged yet";
+      if(action==="job-out") return t.jobOut
+        ? "<b>"+money(t.jobOut)+"</b> spent on supplies"
+        : "Nothing spent yet";
+      if(action==="job-history") return "<b>"+money(t.jobProfit)+"</b> profit so far";
+      if(action==="goal-new") return gt.count
+        ? "<b>"+gt.count+"</b> "+(gt.count===1?"goal":"goals")+" · "+Math.floor(pct)+"% saved"
+        : "No goal yet";
+      if(action==="balance-detail") return "<b>"+money(t.bal,true)+"</b> right now";
+      return "";
+    }
+    $("actionGrid").innerHTML = d.actions.map(function(action){
+      return '<button class="actiontile" data-do="'+action[1]+'" aria-label="'+esc(action[0])+'">'+
+        '<span class="action-name">'+esc(action[0])+'</span>'+
+        '<span class="action-info">'+actionInfo(action[1])+'</span>'+
+        '<span class="action-arrow" aria-hidden="true">→</span></button>';
     }).join("");
-    $("dFinish").textContent = allDone ? "all done — back" : "done — back";
-    Array.prototype.forEach.call($("taskGrid").querySelectorAll(".task-pill"),function(b){
-      b.addEventListener("click",function(){
-        var k = currentDetail+":"+b.getAttribute("data-task");
-        state.tasks[k] = !state.tasks[k];
-        save(); renderDetail();
-      });
-    });
-    Array.prototype.forEach.call($("taskGrid").querySelectorAll(".task-title"),function(b){
-      b.addEventListener("click",function(){ doTask(b.getAttribute("data-do")); });
+    Array.prototype.forEach.call($("actionGrid").querySelectorAll(".actiontile"),function(b){
+      b.addEventListener("click",function(){ doAction(b.getAttribute("data-do")); });
     });
   }
   var detailTimer=null;
@@ -2080,7 +2090,7 @@
     if(!$("detail").hidden) closeDetail();
     showPage("stats", scrollId);
   }
-  function doTask(action){
+  function doAction(action){
     if(action==="add-in") openAdd({type:"in"});
     else if(action==="add-out") openAdd({type:"out"});
     else if(action==="job-in") openAdd({type:"in",category:"Job"});
