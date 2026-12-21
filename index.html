@@ -579,6 +579,57 @@
     overscroll-behavior:contain;touch-action:pan-y;
     -webkit-overflow-scrolling:touch;
   }
+
+  /* ===== Safari fit: everything above the bottom bar =====
+     The shell is capped at the SMALL viewport height (100svh =
+     Safari with its toolbars showing), so a height locked while
+     the toolbar was collapsed can never push the Money check
+     card, calendar/search pill, or S circle under the bottom
+     bar. Title, cards, add pill, and event card all size off
+     svh too, so the whole home screen shrinks to fit instead
+     of overflowing. Body matches the shell grey, so when the
+     toolbar collapses the extra space just reads as spacing
+     above the bar. */
+  body{background:#dedede}
+  .shell{
+    height:100svh;
+    height:min(var(--locked-h,100svh),100svh);
+    max-height:100svh;
+  }
+  /* slimmer bottom bar + enough shell padding to clear it,
+     the pill's overhang, and still leave grey space */
+  .bottombar{padding:8px 18px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .navbtn{height:42px}
+  .plus{width:46px;height:46px}
+  .shell{padding:12px 14px calc(90px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  h1{flex:0 0 auto}
+  .gridwrap{flex:1 1 auto;min-height:0}
+  .grid{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+  .card{min-height:0;overflow:hidden}
+  .addbtn,.eventwrap{flex:0 0 auto}
+  .blackpill{bottom:-10px}
+  @media(max-width:640px){
+    .shell{padding-top:10px}
+    h1{font-size:clamp(40px,7svh,56px);line-height:.86}
+    .gridwrap{margin-top:clamp(-14px,-1.8svh,-8px)}
+    .card{padding:10px 12px 11px}
+    #weekCard,#goalCard{padding-left:24px}
+    .card h2{font-size:clamp(15px,2.2svh,18px)}
+    .pill{margin-top:5px;padding:3px 9px;font-size:11.5px}
+    .big{font-size:clamp(23px,3.8svh,32px);padding-top:6px}
+    .sub{font-size:11.5px;margin-top:4px}
+    #goalSub{font-size:11px}
+    .bar{height:7px;margin-top:6px}
+    .sparkle{width:min(50%,260px)}
+    .addbtn{min-height:clamp(44px,6svh,50px);padding:12px 20px;margin-top:7px;font-size:16px}
+    .eventwrap{margin-top:7px}
+    .eventcard{height:clamp(96px,14svh,112px);padding:11px 14px}
+    .event-title{font-size:17px}
+    .eventcard .pill{margin-top:6px}
+    .event-date{font-size:clamp(30px,4.6svh,38px)}
+    .blackpill{height:48px}
+    .eventwrap .avatar{width:46px;height:46px;right:10px;bottom:10px;font-size:18px}
+  }
 </style>
 </head>
 <body>
@@ -1291,14 +1342,35 @@
      the width changes (rotation / real resize), never on the
      height-only changes the toolbar and keyboard cause. */
   var lockedW = window.innerWidth;
+  var lockedH = 0;
+  function viewH(){
+    var vv = window.visualViewport;
+    return Math.min(window.innerHeight, vv ? vv.height : window.innerHeight);
+  }
   function lockHeight(){
     lockedW = window.innerWidth;
-    document.documentElement.style.setProperty("--locked-h", window.innerHeight + "px");
+    lockedH = viewH();
+    document.documentElement.style.setProperty("--locked-h", lockedH + "px");
   }
   lockHeight();
-  window.addEventListener("resize", function(){
-    if(window.innerWidth !== lockedW) lockHeight();
-  });
+  /* Same width, smaller height = Safari's toolbar came back.
+     Shrink the lock so nothing hides under the bottom bar, but
+     never grow it on a height-only change (toolbar collapsing
+     mid-scroll must not squeeze/stretch the layout), and ignore
+     big drops / focused inputs — that's the keyboard, not the
+     toolbar. Width changes (rotation) re-lock from scratch. */
+  function onViewportChange(){
+    if(window.innerWidth !== lockedW){ lockHeight(); return; }
+    var h = viewH(), drop = lockedH - h;
+    var ae = document.activeElement;
+    var typing = ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA");
+    if(drop > 1 && drop <= 160 && !typing && $("sheet").hidden){
+      lockedH = h;
+      document.documentElement.style.setProperty("--locked-h", lockedH + "px");
+    }
+  }
+  window.addEventListener("resize", onViewportChange);
+  if(window.visualViewport) window.visualViewport.addEventListener("resize", onViewportChange);
   window.addEventListener("orientationchange", function(){ setTimeout(lockHeight, 60); });
   /* Block scroll gestures everywhere except inside a genuinely
      scrollable open surface (stats/search page, detail, sheet). */
