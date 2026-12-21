@@ -773,6 +773,36 @@
     .bottombar .bottom-bal{min-width:62px}
     .bottombar .plus{width:44px;height:44px}
   }
+
+  [hidden]{display:none!important}
+  /* ===== savings goals + receipts (tucked in) ===== */
+  .goalwrap{margin-top:6px;position:relative;z-index:1}
+  .goalrow{border:1.5px solid #151515;border-radius:16px;background:#dedede;padding:14px;margin-top:8px}
+  .goalrow-top{display:flex;align-items:baseline;gap:10px}
+  .goalrow-name{flex:1;min-width:0;font-size:20px;font-weight:760;letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .goalrow-pct{background:#c7c7c7;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:680;white-space:nowrap}
+  .goalrow-meta{display:flex;justify-content:space-between;gap:12px;margin-top:9px;font-size:13.5px;font-weight:600;color:#333}
+  .goalrow-meta b{color:#000}
+  .goalrow-btns{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+  .goalrow-btns button{border:1.5px solid #111;border-radius:999px;padding:12px;font-size:15px;font-weight:680;min-height:48px;background:#dedede;color:#111}
+  .goalrow-btns .goal-add{background:#070707;color:#f2f2f2;border-color:#070707}
+  .goalrow-btns button:active{background:#d4d4d4}
+  .goalrow-btns .goal-add:active{background:#262626}
+  .newgoal{width:100%;margin-top:8px;border:1.5px dashed #555;background:#dedede;color:#111;border-radius:16px;padding:17px;font-size:16px;font-weight:700;min-height:56px}
+  .newgoal:active{background:#d4d4d4}
+  .tx .thumb{flex:0 0 auto;width:38px;height:38px;border-radius:10px;object-fit:cover;border:1.5px solid #111;background:#c7c7c7}
+  .receiptbtn{width:100%;border:1.5px dashed #555;background:#e6e6e6;color:#111;border-radius:16px;padding:15px;font-size:15.5px;font-weight:680;min-height:54px}
+  .receiptbtn:active{background:#d4d4d4}
+  .receiptprev{margin-top:8px}
+  .receiptprev img{width:100%;max-height:240px;object-fit:cover;border:1.5px solid #111;border-radius:16px;display:block;background:#c7c7c7}
+  .receiptprev .rrow{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
+  .receiptprev .rrow button{border:1.5px solid #111;background:#dedede;color:#111;border-radius:999px;padding:12px;font-size:14.5px;font-weight:680;min-height:46px}
+  .receiptnote{font-size:12.5px;color:#555;font-weight:550;margin-top:7px}
+  .viewer{position:fixed;inset:0;z-index:40;background:rgba(8,8,8,.94);display:grid;place-items:center;padding:18px}
+  .viewer[hidden]{display:none}
+  .viewer img{max-width:100%;max-height:86dvh;border-radius:14px;object-fit:contain}
+  .viewer button{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:46px;height:46px;border-radius:50%;border:0;background:#eee;color:#000;font-size:22px;font-weight:700}
+  .viewer p{position:absolute;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:0;right:0;text-align:center;color:#ccc;font-size:13px;font-weight:600;margin:0}
 </style>
 </head>
 <body>
@@ -802,8 +832,8 @@
         <div class="sub" id="jobSub">No jobs logged yet</div>
       </button>
 
-      <button class="card" id="goalCard" aria-label="Savings goal. Tap to open">
-        <h2>Savings goal</h2>
+      <button class="card" id="goalCard" aria-label="Savings goals. Tap to open">
+        <h2 id="goalTitle">Savings goal</h2>
         <span class="pill" id="goalPill">in progress</span>
         <div class="big" id="goalBig">0%</div>
         <div class="bar" aria-hidden="true"><i id="goalBar"></i></div>
@@ -975,6 +1005,7 @@
       <div class="detail-big" id="dBig">$0.00</div>
       <p class="detail-desc" id="dDesc"></p>
     </div>
+    <div class="goalwrap" id="goalWrap" hidden></div>
     <div class="taskgrid" id="taskGrid"></div>
   </div>
   <button class="finish" id="dFinish" aria-label="Back to manage money">done — back</button>
@@ -1003,12 +1034,28 @@
 
     <label class="flabel" for="date">Date</label>
     <input class="textin" id="date" type="date" />
+
+    <span class="flabel">Receipt <span style="text-transform:none;letter-spacing:0">(optional)</span></span>
+    <button type="button" class="receiptbtn" id="receiptBtn">+ add receipt photo</button>
+    <input type="file" id="receiptFile" accept="image/*" hidden aria-label="Choose receipt photo" />
+    <div class="receiptprev" id="receiptPrev" hidden>
+      <img id="receiptImg" alt="Receipt photo" />
+      <div class="rrow">
+        <button type="button" id="receiptView">view full</button>
+        <button type="button" id="receiptRemove">remove photo</button>
+      </div>
+    </div>
+    <div class="receiptnote">Photos stay on this device, with the entry.</div>
   </div>
 
   <div id="goalFields" hidden>
+    <label class="flabel" for="goalName">Goal name</label>
+    <input class="textin" id="goalName" type="text" autocomplete="off" placeholder="AirPods, bike, trip…" maxlength="40" />
     <label class="flabel" for="goalAmount">Goal amount</label>
     <div class="amountwrap"><span>$</span><input id="goalAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="100" /></div>
-    <p style="margin:12px 2px 0;color:#3d3d3d;font-size:14.5px;line-height:1.45">Your progress is your balance growing toward this number.</p>
+    <label class="flabel" for="goalSaved">Saved so far</label>
+    <div class="amountwrap"><span>$</span><input id="goalSaved" type="text" inputmode="decimal" autocomplete="off" placeholder="0" /></div>
+    <p style="margin:12px 2px 0;color:#3d3d3d;font-size:14.5px;line-height:1.45">Saved so far is what you have set aside for this goal. Add to it any time from the goal card.</p>
   </div>
 
   <div id="planFields" hidden>
@@ -1023,6 +1070,12 @@
     <button class="ghostbtn" id="cancelBtn">cancel</button>
     <button class="ghostbtn danger" id="deleteBtn" hidden>delete</button>
   </div>
+</div>
+
+<div class="viewer" id="viewer" hidden role="dialog" aria-label="Receipt photo">
+  <button id="viewerClose" aria-label="Close receipt">×</button>
+  <img id="viewerImg" alt="Receipt photo, full size" />
+  <p id="viewerCap"></p>
 </div>
 
 <script>
@@ -1042,23 +1095,57 @@
   var deleteArmed = false;
   var currentDetail = null;
   var planKey = null; // "income" or a budget category
+  var editingGoalId = null;
+  var goalAddId = null;
+  var formReceipt = null;
   var _now = new Date();
   var budgetY = _now.getFullYear(), budgetM = _now.getMonth(); // 0-11
   var insY = _now.getFullYear(), insM = _now.getMonth(); // insights month
 
+  function cleanGoals(list){
+    if(!Array.isArray(list)) return null;
+    return list.filter(function(g){ return g && typeof g.target==="number" && g.target>0; })
+      .map(function(g,i){ return {
+        id: g.id || ("g"+i+"-"+Math.random().toString(36).slice(2,7)),
+        name: (typeof g.name==="string" && g.name.trim()) ? g.name.trim().slice(0,40) : "Savings goal",
+        target: g.target,
+        saved: (typeof g.saved==="number" && g.saved>0) ? g.saved : 0
+      };});
+  }
   function load(){
     try{
       var raw = localStorage.getItem(KEY);
       if(raw){
         var p = JSON.parse(raw);
-        if(p && Array.isArray(p.tx)) return { tx:p.tx, goal:(typeof p.goal==="number" && p.goal>0)?p.goal:100, seq:(typeof p.seq==="number")?p.seq:p.tx.length, tasks:(p.tasks && typeof p.tasks==="object")?p.tasks:{}, budgets:(p.budgets && typeof p.budgets==="object")?p.budgets:{} };
+        if(p && Array.isArray(p.tx)){
+          var goal = (typeof p.goal==="number" && p.goal>0)?p.goal:100;
+          var goals = cleanGoals(p.goals);
+          if(!goals){
+            /* migrate the old single goal: keep its amount, and count
+               the current balance as already saved toward it */
+            var bal=0;
+            p.tx.forEach(function(t){ bal += t.type==="in" ? t.amount : -t.amount; });
+            goals = [{ id:"g1", name:"Savings goal", target:goal,
+                       saved:Math.max(0, Math.min(goal, bal)) }];
+          }
+          return { tx:p.tx, goal:goal, goals:goals, seq:(typeof p.seq==="number")?p.seq:p.tx.length, tasks:(p.tasks && typeof p.tasks==="object")?p.tasks:{}, budgets:(p.budgets && typeof p.budgets==="object")?p.budgets:{} };
+        }
       }
     }catch(e){}
-    return { tx:[], goal:100, seq:0, tasks:{}, budgets:{} };
+    return { tx:[], goal:100, goals:[{id:"g1",name:"Savings goal",target:100,saved:0}], seq:0, tasks:{}, budgets:{} };
   }
   function save(){
-    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); return true; }
+    catch(e){ return false; }
   }
+  function goalTotals(){
+    var target=0, saved=0;
+    (state.goals||[]).forEach(function(g){ target+=g.target; saved+=Math.min(g.saved,g.target); });
+    return { target:target, saved:saved, count:(state.goals||[]).length,
+             pct: target>0 ? Math.max(0,Math.min(100,saved/target*100)) : 0,
+             done: target>0 && saved>=target };
+  }
+  function syncGoal(){ var gt=goalTotals(); state.goal = gt.target>0 ? gt.target : 100; }
   function $(id){ return document.getElementById(id); }
   function money(n, cents){
     var neg = n < 0, a = Math.abs(n);
@@ -1108,6 +1195,18 @@
     return days;
   }
 
+  function txRow(x){
+    var title = x.note ? x.note : x.category;
+    var meta = (x.note ? x.category+" · " : "") + fmtDate(x.date) + (x.receipt ? " · receipt" : "");
+    var lead = x.receipt
+      ? '<img class="thumb" src="'+x.receipt+'" alt="" />'
+      : '<span class="dot '+x.type+'">'+(x.type==="in"?"+":"−")+'</span>';
+    return '<button class="tx" data-id="'+x.id+'" aria-label="Edit '+esc(title)+' '+money(x.amount)+(x.receipt?', has receipt photo':'')+'">'+
+      lead+
+      '<span class="mid"><span class="name">'+esc(title)+'</span>'+
+      '<span class="meta" style="display:block">'+esc(meta)+'</span></span>'+
+      '<span class="amt">'+(x.type==="in"?"+":"−")+money(x.amount)+'</span></button>';
+  }
   function render(){
     var t = totals(), days = last7();
     var wIn=0,wOut=0; days.forEach(function(d){wIn+=d.inn;wOut+=d.out;});
@@ -1137,12 +1236,18 @@
       ? "No jobs logged yet"
       : "earned <b>"+money(t.jobIn)+"</b>"+(t.jobOut? " · supplies <b>"+money(t.jobOut)+"</b>":"");
 
-    var pct = state.goal>0 ? Math.max(0, Math.min(100, (t.bal/state.goal)*100)) : 0;
-    $("goalBig").textContent = Math.floor(pct)+"%";
-    $("goalPill").textContent = t.bal>=state.goal ? "done" : "in progress";
-    $("goalBar").style.width = pct+"%";
-    $("goalSub").innerHTML = "<b>"+money(Math.max(0,t.bal))+"</b> of <b>"+money(state.goal)+"</b>"+
-      (t.bal>=state.goal ? " — hit it." : " · "+money(state.goal-Math.max(0,t.bal))+" to go");
+    var gt = goalTotals();
+    $("goalTitle").textContent = gt.count>1 ? "Savings goals"
+      : gt.count===1 ? state.goals[0].name : "Savings goal";
+    $("goalBig").textContent = Math.floor(gt.pct)+"%";
+    $("goalPill").textContent = gt.count===0 ? "tap to add"
+      : gt.done ? "done"
+      : gt.count>1 ? gt.count+" goals" : "in progress";
+    $("goalBar").style.width = gt.pct+"%";
+    $("goalSub").innerHTML = gt.count===0
+      ? "No goal yet — tap to add one"
+      : "<b>"+money(gt.saved)+"</b> of <b>"+money(gt.target)+"</b>"+
+        (gt.done ? " — hit it." : " · "+money(gt.target-gt.saved)+" to go");
 
     // chart
     var max=0; days.forEach(function(d){max=Math.max(max,d.inn,d.out);});
@@ -1191,15 +1296,7 @@
           ? "Tap <b>add money</b> and log your first dollar — a job, a gift, anything."
           : "Try a different filter, or add something new.")+'</p></div>';
     }else{
-      $("history").innerHTML = list.map(function(x){
-        var title = x.note ? x.note : x.category;
-        var meta = (x.note ? x.category+" · " : "") + fmtDate(x.date);
-        return '<button class="tx" data-id="'+x.id+'" aria-label="Edit '+esc(title)+' '+money(x.amount)+'">'+
-          '<span class="dot '+x.type+'">'+(x.type==="in"?"+":"−")+'</span>'+
-          '<span class="mid"><span class="name">'+esc(title)+'</span>'+
-          '<span class="meta" style="display:block">'+esc(meta)+'</span></span>'+
-          '<span class="amt">'+(x.type==="in"?"+":"−")+money(x.amount)+'</span></button>';
-      }).join("");
+      $("history").innerHTML = list.map(txRow).join("");
       Array.prototype.forEach.call($("history").querySelectorAll(".tx"),function(btn){
         btn.addEventListener("click",function(){ openEdit(btn.getAttribute("data-id")); });
       });
@@ -1466,7 +1563,7 @@
     if(d.entries === 0){
       tips.push(["Log the first dollar","A job, a gift, a snack — log it the day it happens. Insights only work when the entries are real."]);
       tips.push(["Give every dollar a job","Open Budget, plan what you will make, and split it across Save, Give, Supplies, Food, Fun, and Other until left to budget hits $0."]);
-      tips.push(["Save first, not last","When money comes in, move some to Save before spending. Even "+money(Math.max(1,Math.round(state.goal/10)))+" at a time builds toward your "+money(state.goal)+" goal."]);
+      var gt0=goalTotals(); tips.push(["Save first, not last","When money comes in, move some to Save before spending."+(gt0.target>0 ? " Even "+money(Math.max(1,Math.round(gt0.target/10)))+" at a time builds toward your "+money(gt0.target)+" goal." : " Tap the Savings goal card and set a goal to aim at.")]);
     }else{
       if(d.inn > 0 && d.out > d.inn){
         tips.push(["Spending beat income","You are <b>"+money(d.out-d.inn)+"</b> over what came in. Earning that much more — or cutting "+esc(topCat||"spending")+" — gets you back to even."]);
@@ -1511,10 +1608,13 @@
           tips.push(["Pace check","At "+money(d.out/now.getDate())+" a day out, "+esc(thisName)+" is heading for about <b>"+money(Math.round(projected))+"</b> — more than the "+money(d.inn)+" in so far. A job or a quieter week fixes the pace."]);
         }
       }
-      if(t.bal < state.goal){
-        tips.push([money(state.goal-Math.max(0,t.bal))+" to your goal","Balance is "+money(Math.max(0,t.bal))+" of "+money(state.goal)+". One or two more jobs logged could close it."]);
+      var gt1 = goalTotals();
+      if(gt1.count===0){
+        tips.push(["Set a savings goal","Tap the Savings goal card and name what you are saving for. A target makes saving first a lot easier."]);
+      }else if(!gt1.done){
+        tips.push([money(gt1.target-gt1.saved)+" to your goal"+(gt1.count>1?"s":""),"Saved "+money(gt1.saved)+" of "+money(gt1.target)+" so far. Add to a goal from the Savings goal card when you set money aside."]);
       }else{
-        tips.push(["Goal hit","Balance passed your "+money(state.goal)+" goal. Set a bigger one from the Savings goal card."]);
+        tips.push(["Goal hit","You saved the full "+money(gt1.target)+". Add a bigger goal from the Savings goal card."]);
       }
       if(tips.length < 3){
         var loggedDays = Object.keys(d.days).length;
@@ -1591,7 +1691,7 @@
     }).filter(function(x){
       if(!q) return true;
       var hay = ((x.note||"") + " " + x.category + " " + x.amount + " " + money(x.amount) +
-        " " + fmtDate(x.date) + " " + (x.type === "in" ? "money in" : "money out")).toLowerCase();
+        " " + fmtDate(x.date) + " " + (x.type === "in" ? "money in" : "money out") + (x.receipt ? " receipt photo" : "")).toLowerCase();
       return q.split(/\s+/).every(function(w){ return hay.indexOf(w) !== -1; });
     });
     $("searchNote").textContent = state.tx.length === 0 ? ""
@@ -1604,15 +1704,7 @@
           ? "Add money first, then you can search it here."
           : "Try a name, a category, or an amount.") + '</p></div>';
     }else{
-      $("searchResults").innerHTML = list.map(function(x){
-        var title = x.note ? x.note : x.category;
-        var meta = (x.note ? x.category + " · " : "") + fmtDate(x.date);
-        return '<button class="tx" data-id="' + x.id + '" aria-label="Edit ' + esc(title) + ' ' + money(x.amount) + '">' +
-          '<span class="dot ' + x.type + '">' + (x.type === "in" ? "+" : "−") + '</span>' +
-          '<span class="mid"><span class="name">' + esc(title) + '</span>' +
-          '<span class="meta" style="display:block">' + esc(meta) + '</span></span>' +
-          '<span class="amt">' + (x.type === "in" ? "+" : "−") + money(x.amount) + '</span></button>';
-      }).join("");
+      $("searchResults").innerHTML = list.map(txRow).join("");
       Array.prototype.forEach.call($("searchResults").querySelectorAll(".tx"), function(btn){
         btn.addEventListener("click", function(){ openEdit(btn.getAttribute("data-id")); });
       });
@@ -1659,6 +1751,7 @@
     $("deleteBtn").hidden=true;
     $("saveBtn").textContent="save";
     $("amount").value=""; $("note").value=""; $("date").value=todayStr();
+    formReceipt=null; renderReceipt();
     formType=(preset&&preset.type)||"in";
     formCat=(preset&&preset.category)||CATS[formType][0];
     renderCatChips();
@@ -1677,19 +1770,93 @@
     $("amount").value=String(x.amount);
     $("note").value=x.note||"";
     $("date").value=x.date;
+    formReceipt=x.receipt||null; renderReceipt();
     formType=x.type; formCat=x.category;
     renderCatChips();
     openSheet();
   }
-  function openGoal(){
-    sheetMode="goal"; editingId=null;
-    $("sheetTitle").textContent="Savings goal";
+  function renderReceipt(){
+    var has = !!formReceipt;
+    $("receiptBtn").hidden = has;
+    $("receiptPrev").hidden = !has;
+    if(has) $("receiptImg").src = formReceipt;
+    else $("receiptImg").removeAttribute("src");
+  }
+  function openViewer(src, cap){
+    $("viewerImg").src = src;
+    $("viewerCap").textContent = cap || "";
+    $("viewer").hidden = false;
+  }
+  function closeViewer(){
+    $("viewer").hidden = true;
+    $("viewerImg").removeAttribute("src");
+  }
+  function attachReceipt(file){
+    if(!file) return;
+    if(file.type && file.type.indexOf("image/")!==0){
+      $("err").textContent="That file is not a photo. Pick an image.";
+      return;
+    }
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      try{
+        var max = 1100, w = img.naturalWidth, h = img.naturalHeight;
+        var scale = Math.min(1, max/Math.max(w,h));
+        var c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(w*scale));
+        c.height = Math.max(1, Math.round(h*scale));
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        var data = c.toDataURL("image/jpeg",0.78);
+        if(data.length > 900000) data = c.toDataURL("image/jpeg",0.6);
+        if(data.length > 900000){
+          $("err").textContent="That photo is too big to keep here. Try a closer crop.";
+        }else{
+          formReceipt = data;
+          $("err").textContent="";
+          renderReceipt();
+        }
+      }catch(e){ $("err").textContent="Could not read that photo. Try another one."; }
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = function(){
+      URL.revokeObjectURL(url);
+      $("err").textContent="Could not read that photo. Try another one.";
+    };
+    img.src = url;
+  }
+  function findGoal(id){
+    var found=null;
+    (state.goals||[]).forEach(function(g){ if(g.id===id) found=g; });
+    return found;
+  }
+  function openGoal(id, isNew){
+    var g = isNew ? null : (id ? findGoal(id) : (state.goals||[])[0]);
+    sheetMode="goal"; editingId=null; editingGoalId = g ? g.id : null;
+    $("sheetTitle").textContent = g ? "Edit goal" : "New goal";
     $("txFields").hidden=true; $("goalFields").hidden=false; $("planFields").hidden=true;
-    $("deleteBtn").hidden=true;
-    $("saveBtn").textContent="save goal";
-    $("goalAmount").value=String(state.goal);
+    $("deleteBtn").hidden = !g;
+    $("saveBtn").textContent = g ? "save goal" : "add goal";
+    $("goalName").value = g ? g.name : "";
+    $("goalAmount").value = g ? String(g.target) : "";
+    $("goalSaved").value = g && g.saved ? String(g.saved) : "";
     openSheet();
-    setTimeout(function(){ $("goalAmount").focus(); $("goalAmount").select(); },320);
+    setTimeout(function(){ (g ? $("goalAmount") : $("goalName")).focus(); },320);
+  }
+  function openGoalAdd(id){
+    var g = findGoal(id);
+    if(!g) return;
+    sheetMode="goalAdd"; editingId=null; goalAddId=id;
+    $("sheetTitle").textContent="Add to "+g.name;
+    $("txFields").hidden=true; $("goalFields").hidden=true; $("planFields").hidden=false;
+    $("planLabel").textContent="Amount you set aside";
+    $("planHint").textContent=money(g.saved)+" of "+money(g.target)+" saved so far"+
+      (g.saved>=g.target ? " — already hit it." : " · "+money(g.target-g.saved)+" to go.");
+    $("deleteBtn").hidden=true;
+    $("saveBtn").textContent="add to goal";
+    $("planAmount").value="";
+    openSheet();
+    setTimeout(function(){ $("planAmount").focus(); },320);
   }
   function parseAmount(v){
     var n=parseFloat(String(v).replace(/[$,\s]/g,""));
@@ -1697,6 +1864,13 @@
     return Math.round(n*100)/100;
   }
   function onSave(){
+    if(sheetMode==="goalAdd"){
+      var ga=parseAmount($("planAmount").value);
+      if(ga===null){ $("err").textContent="Put in an amount bigger than $0."; $("planAmount").focus(); return; }
+      var gg=findGoal(goalAddId);
+      if(gg){ gg.saved=Math.round((gg.saved+ga)*100)/100; }
+      syncGoal(); save(); render(); closeSheet(); return;
+    }
     if(sheetMode==="plan"){
       var raw=$("planAmount").value.trim();
       var pv = raw==="" ? 0 : parseFloat(raw.replace(/[$,\s]/g,""));
@@ -1708,24 +1882,49 @@
     }
     if(sheetMode==="goal"){
       var g=parseAmount($("goalAmount").value);
-      if(g===null){ $("err").textContent="Put in a goal bigger than $0."; return; }
-      state.goal=g; save(); render(); closeSheet(); return;
+      if(g===null){ $("err").textContent="Put in a goal bigger than $0."; $("goalAmount").focus(); return; }
+      var savedRaw=$("goalSaved").value.trim();
+      var sv = savedRaw==="" ? 0 : parseFloat(savedRaw.replace(/[$,\s]/g,""));
+      if(!isFinite(sv)||sv<0){ $("err").textContent="Saved so far needs to be $0 or more."; $("goalSaved").focus(); return; }
+      sv=Math.round(sv*100)/100;
+      var name=$("goalName").value.trim().slice(0,40) || "Savings goal";
+      if(!state.goals) state.goals=[];
+      var existing = editingGoalId ? findGoal(editingGoalId) : null;
+      if(existing){ existing.name=name; existing.target=g; existing.saved=sv; }
+      else state.goals.push({ id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+                              name:name, target:g, saved:sv });
+      syncGoal(); save(); render(); closeSheet(); return;
     }
     var amt=parseAmount($("amount").value);
     if(amt===null){ $("err").textContent="Put in an amount bigger than $0."; $("amount").focus(); return; }
     var date=$("date").value||todayStr();
     var note=$("note").value.trim();
+    var newId=null;
     if(sheetMode==="edit"&&editingId){
       state.tx.forEach(function(t){
-        if(t.id===editingId){ t.type=formType; t.amount=amt; t.category=formCat; t.note=note; t.date=date; }
+        if(t.id===editingId){
+          t.type=formType; t.amount=amt; t.category=formCat; t.note=note; t.date=date;
+          if(formReceipt) t.receipt=formReceipt; else delete t.receipt;
+        }
       });
     }else{
-      state.tx.push({
-        id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+      newId=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+      var entry={
+        id:newId,
         type:formType, amount:amt, category:formCat, note:note, date:date, created:Date.now(), seq:++state.seq
-      });
+      };
+      if(formReceipt) entry.receipt=formReceipt;
+      state.tx.push(entry);
     }
-    save(); render(); closeSheet();
+    if(!save()){
+      /* storage full (usually receipt photos) — keep the sheet open
+         so nothing is lost; a fresh add becomes an edit of itself */
+      if(newId){ sheetMode="edit"; editingId=newId; $("deleteBtn").hidden=false; }
+      render();
+      $("err").textContent="No room left on this device — remove this receipt photo, or an older one, then save again.";
+      return;
+    }
+    render(); closeSheet();
   }
   function onDelete(){
     if(!deleteArmed){
@@ -1733,7 +1932,12 @@
       var db=$("deleteBtn"); db.textContent="tap again to delete"; db.classList.add("armed");
       return;
     }
-    state.tx=state.tx.filter(function(t){ return t.id!==editingId; });
+    if(sheetMode==="goal" && editingGoalId){
+      state.goals=(state.goals||[]).filter(function(g){ return g.id!==editingGoalId; });
+      syncGoal();
+    }else{
+      state.tx=state.tx.filter(function(t){ return t.id!==editingId; });
+    }
     save(); render(); closeSheet();
   }
 
@@ -1750,7 +1954,7 @@
       ["Log a job","job-in"],["Log supplies","job-out"],
       ["Job history","job-history"],["Set savings goal","goal"] ]},
     goal:{ title:"Goal", name:"Savings goal", tasks:[
-      ["Edit goal amount","goal"],["Log money in","add-in"],
+      ["New goal","goal-new"],["Log money in","add-in"],
       ["Check balance","balance-detail"],["Check history","history"] ]}
   };
   function ddmm(){
@@ -1762,7 +1966,7 @@
     var d = DETAIL[currentDetail], t = totals(), days = last7();
     var wIn=0,wOut=0; days.forEach(function(x){wIn+=x.inn;wOut+=x.out;});
     var wNet=wIn-wOut;
-    var pct = state.goal>0 ? Math.max(0,Math.min(100,(t.bal/state.goal)*100)) : 0;
+    var gt = goalTotals(); var pct = gt.pct;
     var status, big, desc;
     if(currentDetail==="balance"){
       status = state.tx.length===0 ? "starting at $0" : state.tx.length+(state.tx.length===1?" entry":" entries");
@@ -1785,18 +1989,50 @@
           (t.jobOut ? ", spent "+money(t.jobOut)+" on supplies" : ", nothing spent on supplies yet")+
           ". Profit so far: "+money(t.jobProfit)+".";
     }else{
-      status = t.bal>=state.goal ? "done" : "in progress";
+      status = gt.count===0 ? "no goal yet" : gt.done ? "done"
+        : gt.count>1 ? gt.count+" goals" : "in progress";
       big = Math.floor(pct)+"%";
-      desc = t.bal>=state.goal
-        ? "You hit it — "+money(Math.max(0,t.bal))+" against a "+money(state.goal)+" goal. Set a bigger one with the pencil."
-        : money(Math.max(0,t.bal))+" of "+money(state.goal)+" so far, "+money(state.goal-Math.max(0,t.bal))+" to go. Your balance growing is the progress.";
+      desc = gt.count===0
+        ? "No goal yet. Add one below — name it, set the amount, and add to it as you set money aside."
+        : gt.done
+        ? "You hit it — "+money(gt.saved)+" saved against "+money(gt.target)+" in goals. Add a bigger one below."
+        : money(gt.saved)+" of "+money(gt.target)+" saved so far, "+money(gt.target-gt.saved)+" to go. Tap + add on a goal when you set money aside.";
     }
     $("dTitle").textContent = d.title;
-    $("dName").textContent = d.name;
+    $("dName").textContent = currentDetail==="goal"
+      ? (gt.count>1 ? "Savings goals" : gt.count===1 ? state.goals[0].name : "Savings goal")
+      : d.name;
     $("dStatus").textContent = status;
     $("dDate").textContent = ddmm();
     $("dBig").textContent = big;
     $("dDesc").textContent = desc;
+    var isGoal = currentDetail==="goal";
+    $("goalWrap").hidden = !isGoal;
+    $("taskGrid").hidden = isGoal;
+    if(isGoal){
+      $("goalWrap").innerHTML =
+        (state.goals||[]).map(function(g){
+          var gp = g.target>0 ? Math.max(0,Math.min(100,g.saved/g.target*100)) : 0;
+          var left = g.target-g.saved;
+          return '<div class="goalrow">'+
+            '<div class="goalrow-top"><div class="goalrow-name">'+esc(g.name)+'</div>'+
+            '<span class="goalrow-pct">'+Math.floor(gp)+'%</span></div>'+
+            '<div class="bbar" aria-hidden="true"><i style="width:'+gp+'%"></i></div>'+
+            '<div class="goalrow-meta"><span><b>'+money(g.saved)+'</b> of <b>'+money(g.target)+'</b></span>'+
+            '<span>'+(left<=0 ? "<b>hit it</b>" : "<b>"+money(left)+"</b> to go")+'</span></div>'+
+            '<div class="goalrow-btns">'+
+            '<button class="goal-add" data-goaladd="'+g.id+'">+ add</button>'+
+            '<button data-goaledit="'+g.id+'">edit</button></div></div>';
+        }).join("") +
+        '<button class="newgoal" id="newGoalBtn">+ new goal</button>';
+      Array.prototype.forEach.call($("goalWrap").querySelectorAll("[data-goaladd]"),function(b){
+        b.addEventListener("click",function(){ openGoalAdd(b.getAttribute("data-goaladd")); });
+      });
+      Array.prototype.forEach.call($("goalWrap").querySelectorAll("[data-goaledit]"),function(b){
+        b.addEventListener("click",function(){ openGoal(b.getAttribute("data-goaledit")); });
+      });
+      $("newGoalBtn").addEventListener("click",function(){ openGoal(null,true); });
+    }
     var allDone = true;
     $("taskGrid").innerHTML = d.tasks.map(function(task,i){
       var done = !!state.tasks[currentDetail+":"+i];
@@ -1850,6 +2086,7 @@
     else if(action==="job-in") openAdd({type:"in",category:"Job"});
     else if(action==="job-out") openAdd({type:"out",category:"Shoe supplies"});
     else if(action==="goal") openGoal();
+    else if(action==="goal-new") openGoal(null,true);
     else if(action==="history") openStats("all","historySec");
     else if(action==="job-history") openStats("job","historySec");
     else if(action==="chart") openStats(null,"chartSec");
@@ -1923,6 +2160,20 @@
     $("budgetNote").textContent="Copied last month's plan. Tap any planned amount to tweak it.";
   });
   $("searchInput").addEventListener("input",renderSearch);
+  $("receiptBtn").addEventListener("click",function(){ $("receiptFile").click(); });
+  $("receiptFile").addEventListener("change",function(){
+    attachReceipt(this.files && this.files[0]);
+    this.value="";
+  });
+  $("receiptRemove").addEventListener("click",function(){ formReceipt=null; renderReceipt(); });
+  $("receiptView").addEventListener("click",function(){
+    if(formReceipt) openViewer(formReceipt, $("note").value.trim() || formCat);
+  });
+  $("receiptImg").addEventListener("click",function(){
+    if(formReceipt) openViewer(formReceipt, $("note").value.trim() || formCat);
+  });
+  $("viewerClose").addEventListener("click",closeViewer);
+  $("viewer").addEventListener("click",function(e){ if(e.target===this) closeViewer(); });
   $("typeIn").addEventListener("click",function(){ setType("in"); });
   $("typeOut").addEventListener("click",function(){ setType("out"); });
   $("saveBtn").addEventListener("click",onSave);
@@ -1930,8 +2181,8 @@
   $("deleteBtn").addEventListener("click",onDelete);
   $("scrim").addEventListener("click",closeSheet);
   document.addEventListener("keydown",function(e){
-    if(e.key==="Escape"){ if(!$("sheet").hidden) closeSheet(); else if(!$("detail").hidden) closeDetail(); else if(currentPage!=="home") showPage("home"); }
-    if(e.key==="Enter"&&!$("sheet").hidden&&(document.activeElement===$("amount")||document.activeElement===$("goalAmount")||document.activeElement===$("note")||document.activeElement===$("planAmount"))) onSave();
+    if(e.key==="Escape"){ if(!$("viewer").hidden) closeViewer(); else if(!$("sheet").hidden) closeSheet(); else if(!$("detail").hidden) closeDetail(); else if(currentPage!=="home") showPage("home"); }
+    if(e.key==="Enter"&&!$("sheet").hidden&&(document.activeElement===$("amount")||document.activeElement===$("goalAmount")||document.activeElement===$("note")||document.activeElement===$("planAmount")||document.activeElement===$("goalName")||document.activeElement===$("goalSaved"))) onSave();
   });
   Array.prototype.forEach.call($("filters").querySelectorAll(".chip"),function(b){
     b.addEventListener("click",function(){
