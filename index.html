@@ -392,6 +392,52 @@
     font-size:16px;font-weight:550;padding:40px 20px 0;display:grid;justify-items:center;align-content:start;
   }
   .finish:active{background:#1c1c1c}
+
+  /* ===== separate pages: home is one screen, no long scroll ===== */
+  html,body{height:100%}
+  body{overflow:hidden}
+  .shell{
+    height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+    padding:14px 14px calc(98px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .gridwrap{flex:1;min-height:0;display:flex}
+  .grid{flex:1;min-height:0;width:100%;grid-template-rows:1fr 1fr}
+  .card{min-height:0}
+  .page{
+    position:fixed;inset:0;z-index:15;background:#dedede;color:#0a0a0a;overflow-y:auto;
+    opacity:0;pointer-events:none;transition:opacity .2s ease;
+  }
+  .page.open{opacity:1;pointer-events:auto}
+  .page-shell{
+    max-width:620px;margin:0 auto;min-height:100%;
+    padding:22px 14px calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  @media(min-width:641px){.page-shell{border-left:1.5px solid #111;border-right:1.5px solid #111}}
+  .page-title{
+    margin:0;font-size:clamp(64px,17vw,104px);line-height:.92;letter-spacing:-.06em;font-weight:800;
+  }
+  .page-shell>section:first-of-type{margin-top:20px}
+  .page section{scroll-margin-top:14px}
+  .searchin{
+    width:100%;border:1.5px solid #111;border-radius:999px;background:#e6e6e6;color:#0a0a0a;
+    padding:16px 20px;font-size:17px;min-height:56px;margin-top:18px;
+  }
+  .searchnote{font-size:13px;font-weight:600;color:#444;margin:14px 2px 9px;min-height:18px}
+  .navbtn{color:#8f8f8f}
+  .navbtn[aria-current="page"]{color:#fff}
+  @media(max-height:840px){
+    .shell{padding-bottom:calc(90px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    h1{font-size:clamp(52px,14vw,72px)}
+    .toprow{margin-bottom:2px}
+    .avatar{width:34px;height:34px;font-size:16px}
+    .card{padding:11px 12px}
+    .card h2{font-size:18px}
+    .pill{margin-top:6px}
+    .big{font-size:clamp(26px,7.5vw,34px);padding-top:8px}
+    .bar{margin-top:8px}
+    .sub{margin-top:5px}
+    .addbtn{padding:15px 20px;min-height:52px}
+  }
 </style>
 </head>
 <body>
@@ -439,18 +485,11 @@
 
   <button class="addbtn" id="addBtn">add money</button>
 
-  <button class="eventcard" id="eventCard" aria-label="Money check for this week. Tap to open">
-    <span class="event-left">
-      <span class="event-title">Money check</span>
-      <span class="pill">for this week</span>
-      <span class="event-sub" id="eventSub">in $0 · out $0</span>
-    </span>
-    <span class="event-right">
-      <span class="event-date" id="eventDate">--.--</span>
-      <span class="event-badge" aria-hidden="true">!</span>
-    </span>
-    <svg class="ghost" viewBox="0 0 100 100" aria-hidden="true"><path fill="none" stroke="#111" stroke-width="1.4" d="M50 0 C52 34 66 48 100 50 C66 52 52 66 50 100 C48 66 34 52 0 50 C34 48 48 34 50 0 Z"/></svg>
-  </button>
+</main>
+
+<div class="page" id="statsPage" hidden aria-label="Stats">
+  <div class="page-shell">
+    <h2 class="page-title">Stats</h2>
 
   <section id="chartSec" aria-label="Weekly chart">
     <div class="sechead"><h2>Week</h2><span class="note" id="chartNote">last 7 days</span></div>
@@ -477,17 +516,28 @@
     </div>
     <div class="history" id="history"></div>
   </section>
-</main>
+  </div>
+</div>
+
+<div class="page" id="searchPage" hidden aria-label="Search">
+  <div class="page-shell">
+    <h2 class="page-title">Search</h2>
+    <input class="searchin" id="searchInput" type="search" autocomplete="off"
+      placeholder="Search entries…" aria-label="Search entries" />
+    <div class="searchnote" id="searchNote"></div>
+    <div class="history" id="searchResults"></div>
+  </div>
+</div>
 
 <nav class="bottombar" aria-label="Main">
-  <button class="navbtn" id="navHome" aria-label="Top">
+  <button class="navbtn" id="navHome" aria-label="Home" aria-current="page">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9.5h11V10"/></svg>
   </button>
-  <button class="navbtn" id="navChart" aria-label="Weekly chart">
+  <button class="navbtn" id="navStats" aria-label="Stats">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V11"/><path d="M12 20V5"/><path d="M19 20v-7"/></svg>
   </button>
   <div class="bottom-bal"><small>Balance</small><strong id="bottomBal">$0.00</strong></div>
-  <button class="navbtn" id="navHistory" aria-label="History">
+  <button class="navbtn" id="navSearch" aria-label="Search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
   </button>
   <button class="plus" id="navAdd" aria-label="Add money">+</button>
@@ -658,8 +708,6 @@
 
     $("weekBig").textContent = (wNet>0?"+":"") + money(wNet);
     $("weekSub").innerHTML = "in <b>"+money(wIn)+"</b> · out <b>"+money(wOut)+"</b>";
-    $("eventDate").textContent = String(now.getDate()).padStart(2,"0")+"."+String(now.getMonth()+1).padStart(2,"0");
-    $("eventSub").innerHTML = "in <b>"+money(wIn)+"</b> · out <b>"+money(wOut)+"</b>";
 
     $("shoeBig").textContent = money(t.shoeProfit);
     $("shoePill").textContent = t.jobs===0 ? "profit" : t.jobs+(t.jobs===1?" job":" jobs");
@@ -734,7 +782,79 @@
         btn.addEventListener("click",function(){ openEdit(btn.getAttribute("data-id")); });
       });
     }
+    renderSearch();
     if(currentDetail && !$("detail").hidden) renderDetail();
+  }
+
+  /* ---------- pages: home / stats / search ---------- */
+  var currentPage = "home";
+  var pageTimers = {};
+  function showPage(name, scrollId){
+    currentPage = name;
+    [["stats","statsPage"],["search","searchPage"]].forEach(function(p){
+      var el = $(p[1]);
+      if(p[0] === name){
+        if(pageTimers[p[0]]){ clearTimeout(pageTimers[p[0]]); pageTimers[p[0]] = null; }
+        el.hidden = false;
+        requestAnimationFrame(function(){ el.classList.add("open"); });
+      }else if(!el.hidden){
+        el.classList.remove("open");
+        (function(el, key){
+          pageTimers[key] = setTimeout(function(){ if(currentPage !== key) el.hidden = true; }, 220);
+        })(el, p[0]);
+      }
+    });
+    [["home","navHome"],["stats","navStats"],["search","navSearch"]].forEach(function(p){
+      if(p[0] === name) $(p[1]).setAttribute("aria-current","page");
+      else $(p[1]).removeAttribute("aria-current");
+    });
+    if(name === "search") setTimeout(function(){ $("searchInput").focus(); }, 260);
+    if(scrollId){
+      setTimeout(function(){
+        var t = $(scrollId);
+        if(t) t.scrollIntoView({behavior:"smooth", block:"start"});
+      }, 260);
+    }else if(name !== "home"){
+      var pg = $(name + "Page");
+      if(pg) pg.scrollTop = 0;
+    }
+  }
+  function renderSearch(){
+    var input = $("searchInput");
+    if(!input) return;
+    var q = input.value.trim().toLowerCase();
+    var list = state.tx.slice().sort(function(a,b){
+      if(a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return ((b.seq||0) - (a.seq||0)) || (b.created - a.created);
+    }).filter(function(x){
+      if(!q) return true;
+      var hay = ((x.note||"") + " " + x.category + " " + x.amount + " " + money(x.amount) +
+        " " + fmtDate(x.date) + " " + (x.type === "in" ? "money in" : "money out")).toLowerCase();
+      return q.split(/\s+/).every(function(w){ return hay.indexOf(w) !== -1; });
+    });
+    $("searchNote").textContent = state.tx.length === 0 ? ""
+      : q ? list.length + (list.length === 1 ? " result" : " results")
+      : "Recent entries · tap one to edit";
+    if(list.length === 0){
+      $("searchResults").innerHTML = '<div class="empty"><div class="e-big">' +
+        (state.tx.length === 0 ? "No money yet." : "Nothing matches.") + '</div><p>' +
+        (state.tx.length === 0
+          ? "Add money first, then you can search it here."
+          : "Try a name, a category, or an amount.") + '</p></div>';
+    }else{
+      $("searchResults").innerHTML = list.map(function(x){
+        var title = x.note ? x.note : x.category;
+        var meta = (x.note ? x.category + " · " : "") + fmtDate(x.date);
+        return '<button class="tx" data-id="' + x.id + '" aria-label="Edit ' + esc(title) + ' ' + money(x.amount) + '">' +
+          '<span class="dot ' + x.type + '">' + (x.type === "in" ? "+" : "−") + '</span>' +
+          '<span class="mid"><span class="name">' + esc(title) + '</span>' +
+          '<span class="meta" style="display:block">' + esc(meta) + '</span></span>' +
+          '<span class="amt">' + (x.type === "in" ? "+" : "−") + money(x.amount) + '</span></button>';
+      }).join("");
+      Array.prototype.forEach.call($("searchResults").querySelectorAll(".tx"), function(btn){
+        btn.addEventListener("click", function(){ openEdit(btn.getAttribute("data-id")); });
+      });
+    }
   }
 
   /* ---------- sheet ---------- */
@@ -942,16 +1062,16 @@
     document.body.classList.remove("locked");
     detailTimer = setTimeout(function(){ $("detail").hidden=true; currentDetail=null; detailTimer=null; },220);
   }
-  function goSection(id, filterVal){
+  function openStats(filterVal, scrollId){
     if(filterVal){
       filter = filterVal;
-      Array.prototype.forEach.call($("filters").querySelectorAll(".chip"),function(x){
-        x.setAttribute("aria-pressed", x.getAttribute("data-filter")===filterVal);
+      Array.prototype.forEach.call($("filters").querySelectorAll(".chip"), function(x){
+        x.setAttribute("aria-pressed", x.getAttribute("data-filter") === filterVal);
       });
       render();
     }
-    closeDetail();
-    setTimeout(function(){ $(id).scrollIntoView({behavior:"smooth"}); },240);
+    if(!$("detail").hidden) closeDetail();
+    showPage("stats", scrollId);
   }
   function doTask(action){
     if(action==="add-in") openAdd({type:"in"});
@@ -959,9 +1079,9 @@
     else if(action==="shoe-in") openAdd({type:"in",category:"Shoe cleaning"});
     else if(action==="shoe-out") openAdd({type:"out",category:"Shoe supplies"});
     else if(action==="goal") openGoal();
-    else if(action==="history") goSection("historySec","all");
-    else if(action==="shoe-history") goSection("historySec","shoe");
-    else if(action==="chart") goSection("chartSec");
+    else if(action==="history") openStats("all","historySec");
+    else if(action==="shoe-history") openStats("shoe","historySec");
+    else if(action==="chart") openStats(null,"chartSec");
     else if(action==="balance-detail") openDetail("balance");
   }
 
@@ -973,16 +1093,16 @@
   $("weekCard").addEventListener("click",function(){ openDetail("week"); });
   $("shoeCard").addEventListener("click",function(){ openDetail("shoe"); });
   $("goalCard").addEventListener("click",function(){ openDetail("goal"); });
-  $("eventCard").addEventListener("click",function(){ openDetail("week"); });
   $("dFinish").addEventListener("click",closeDetail);
   $("dEdit").addEventListener("click",function(){
     if(currentDetail==="goal") openGoal();
     else if(currentDetail==="shoe") openAdd({type:"in",category:"Shoe cleaning"});
     else openAdd({type:"in"});
   });
-  $("navHome").addEventListener("click",function(){ window.scrollTo({top:0,behavior:"smooth"}); });
-  $("navChart").addEventListener("click",function(){ $("chartSec").scrollIntoView({behavior:"smooth"}); });
-  $("navHistory").addEventListener("click",function(){ $("historySec").scrollIntoView({behavior:"smooth"}); });
+  $("navHome").addEventListener("click",function(){ showPage("home"); });
+  $("navStats").addEventListener("click",function(){ showPage("stats"); });
+  $("navSearch").addEventListener("click",function(){ showPage("search"); });
+  $("searchInput").addEventListener("input",renderSearch);
   $("typeIn").addEventListener("click",function(){ setType("in"); });
   $("typeOut").addEventListener("click",function(){ setType("out"); });
   $("saveBtn").addEventListener("click",onSave);
@@ -990,7 +1110,7 @@
   $("deleteBtn").addEventListener("click",onDelete);
   $("scrim").addEventListener("click",closeSheet);
   document.addEventListener("keydown",function(e){
-    if(e.key==="Escape"){ if(!$("sheet").hidden) closeSheet(); else if(!$("detail").hidden) closeDetail(); }
+    if(e.key==="Escape"){ if(!$("sheet").hidden) closeSheet(); else if(!$("detail").hidden) closeDetail(); else if(currentPage!=="home") showPage("home"); }
     if(e.key==="Enter"&&!$("sheet").hidden&&(document.activeElement===$("amount")||document.activeElement===$("goalAmount")||document.activeElement===$("note"))) onSave();
   });
   Array.prototype.forEach.call($("filters").querySelectorAll(".chip"),function(b){
