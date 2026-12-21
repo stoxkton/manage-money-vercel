@@ -1065,6 +1065,21 @@
     box-shadow:0 -12px 32px rgba(0,0,0,.55)}
   html[data-theme="dark"] .grab{background:#555}
 
+  /* ===== pull-down to dismiss =====
+     The grab handle + title form one big drag zone; the sheet
+     body can also be pulled down when it's scrolled to the top.
+     While dragging, transitions are off so the sheet tracks the
+     finger 1:1 and the scrim fades with it. */
+  .grabzone{
+    margin:-12px -16px 0;padding:14px 16px 0;
+    touch-action:none;cursor:grab;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  }
+  .grabzone:active{cursor:grabbing}
+  .grabzone .grab{margin:0 auto 14px}
+  .sheet{will-change:transform}
+  .sheet.dragging,.scrim.dragging{transition:none!important}
+
   @media(prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
   }
@@ -1284,8 +1299,10 @@
 <div class="scrim" id="scrim"></div>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
-  <div class="grab"></div>
-  <h2 id="sheetTitle">Add money</h2>
+  <div class="grabzone" id="grabZone">
+    <div class="grab"></div>
+    <h2 id="sheetTitle">Add money</h2>
+  </div>
 
   <div id="txFields">
     <div class="seg" role="group" aria-label="Money in or out">
@@ -2006,8 +2023,18 @@
     renderCatChips();
   }
   var closeTimer=null;
+  function clearSheetInline(){
+    var sh=$("sheet"), sc=$("scrim");
+    sh.classList.remove("dragging"); sc.classList.remove("dragging");
+    sh.style.transform=""; sh.style.overflowY="";
+    sc.style.opacity="";
+  }
   function openSheet(){
     if(closeTimer){ clearTimeout(closeTimer); closeTimer=null; }
+    if(dragCleanupTimer){ clearTimeout(dragCleanupTimer); dragCleanupTimer=null; }
+    sheetDrag=null;
+    clearSheetInline();
+    $("sheet").scrollTop=0;
     $("sheet").hidden=false;
     requestAnimationFrame(function(){ requestAnimationFrame(function(){
       $("scrim").classList.add("open");
@@ -2018,10 +2045,159 @@
     var db=$("deleteBtn"); db.textContent="delete"; db.classList.remove("armed");
   }
   function closeSheet(){
+    sheetDrag=null;
+    clearSheetInline();
     $("scrim").classList.remove("open");
     $("sheet").classList.remove("open");
+    if(closeTimer) clearTimeout(closeTimer);
     closeTimer=setTimeout(function(){ $("sheet").hidden=true; closeTimer=null; },460);
   }
+
+  /* ---------- pull the sheet down to dismiss ----------
+     Drag from the handle/title any time, or pull the sheet body
+     down when it's scrolled to the top (native iOS sheet feel).
+     The sheet follows the finger, the scrim fades with it, a
+     pull past the threshold or a downward flick dismisses, and
+     anything shorter springs back. Tapping out and cancel still
+     work exactly as before. */
+  var sheetDrag=null, dragCleanupTimer=null, suppressClickUntil=0;
+  function dragBegin(y, fromHeader, touchId){
+    if($("sheet").hidden || !$("sheet").classList.contains("open")) return;
+    if(dragCleanupTimer){ clearTimeout(dragCleanupTimer); dragCleanupTimer=null; }
+    var now=performance.now();
+    sheetDrag={ startY:y, dy:0, vel:0, active:false, fromHeader:!!fromHeader,
+                touchId:(touchId===undefined?null:touchId),
+                samples:[{y:y,t:now}] };
+  }
+  function dragMove(y, ev){
+    if(!sheetDrag) return;
+    var sh=$("sheet");
+    var dy=y-sheetDrag.startY;
+    if(!sheetDrag.active){
+      var canPull = sheetDrag.fromHeader || sh.scrollTop<=0;
+      if(canPull && (dy>7 || (sheetDrag.fromHeader && dy<-7))){
+        sheetDrag.active=true;
+        sh.classList.add("dragging");
+        $("scrim").classList.add("dragging");
+        sh.style.overflowY="hidden";
+        var ae=document.activeElement;
+        if(ae && (ae.tagName==="INPUT" || ae.tagName==="TEXTAREA")) ae.blur();
+      }else{
+        /* Still scrolling the sheet content: keep re-baselining so
+           that once it reaches the top, continuing to pull down
+           hands over to the drag instead of dead-ending. */
+        if(!sheetDrag.fromHeader && (dy<-7 || sh.scrollTop>0)) sheetDrag.startY=y;
+        return;
+      }
+    }
+    if(ev && ev.cancelable) ev.preventDefault();
+    sheetDrag.dy=dy;
+    var now=performance.now();
+    sheetDrag.samples.push({y:y,t:now});
+    while(sheetDrag.samples.length>1 && now-sheetDrag.samples[0].t>120)
+      sheetDrag.samples.shift();
+    var first=sheetDrag.samples[0];
+    sheetDrag.vel = now>first.t ? (y-first.y)/(now-first.t) : 0;
+    /* down follows 1:1, up rubber-bands */
+    var shown = dy>=0 ? dy : dy*0.18;
+    sh.style.transform="translate(-50%,"+shown+"px)";
+    var h=sh.offsetHeight||1;
+    $("scrim").style.opacity=String(Math.max(0.12, 1-Math.max(0,dy)/(h*0.72)));
+  }
+  function dragEnd(ev, cancelled){
+    if(!sheetDrag) return;
+    var drag=sheetDrag; sheetDrag=null;
+    if(!drag.active) return;
+    if(ev && ev.cancelable) ev.preventDefault();
+    if(drag.dy>12) suppressClickUntil=Date.now()+400;
+    var sh=$("sheet"), sc=$("scrim");
+    var h=sh.offsetHeight||1;
+    sh.classList.remove("dragging"); sc.classList.remove("dragging");
+    sh.style.overflowY="";
+    var dismiss = !cancelled &&
+      (drag.dy>120 || drag.dy>h*0.28 || (drag.dy>36 && drag.vel>0.55));
+    if(dismiss){
+      /* keep going from where the finger left it */
+      sh.classList.remove("open"); sc.classList.remove("open");
+      void sh.offsetHeight;
+      sh.style.transform="translate(-50%,105%)";
+      sc.style.opacity="0";
+      if(closeTimer) clearTimeout(closeTimer);
+      closeTimer=setTimeout(function(){
+        sh.hidden=true; closeTimer=null; clearSheetInline();
+      },460);
+    }else{
+      sh.style.transform="translate(-50%,0)";
+      sc.style.opacity="1";
+      dragCleanupTimer=setTimeout(function(){
+        dragCleanupTimer=null;
+        if(!sheetDrag && sh.classList.contains("open")) clearSheetInline();
+      },480);
+    }
+  }
+  /* handle + title: pointer events (touch-action:none up there,
+     so the drag never turns into a scroll) */
+  (function(){
+    var zone=$("grabZone");
+    zone.addEventListener("pointerdown",function(e){
+      if(e.isPrimary===false || (e.button!==undefined && e.button>0)) return;
+      dragBegin(e.clientY,true);
+      try{ zone.setPointerCapture(e.pointerId); }catch(err){}
+    });
+    zone.addEventListener("pointermove",function(e){
+      if(sheetDrag && sheetDrag.fromHeader) dragMove(e.clientY,e);
+    });
+    zone.addEventListener("pointerup",function(e){
+      if(sheetDrag && sheetDrag.fromHeader) dragEnd(e,false);
+    });
+    zone.addEventListener("pointercancel",function(e){
+      if(sheetDrag && sheetDrag.fromHeader) dragEnd(e,true);
+    });
+  })();
+  /* sheet body: touch pull-down at the top. Inputs are left alone
+     so tapping/caret placement still behaves; buttons/chips only
+     turn into a drag once the pull is clearly a pull, and the
+     click after a real drag is swallowed below. */
+  (function(){
+    var sh=$("sheet");
+    function findTouch(list){
+      if(!sheetDrag || sheetDrag.touchId===null) return null;
+      for(var i=0;i<list.length;i++)
+        if(list[i].identifier===sheetDrag.touchId) return list[i];
+      return null;
+    }
+    sh.addEventListener("touchstart",function(e){
+      if(sheetDrag) return;
+      var t=e.target;
+      var touch=e.changedTouches[0];
+      if(!touch) return;
+      /* handle drag normally starts on pointerdown just before this;
+         if that never fired, start the same drag from touch instead */
+      if(t && t.closest && t.closest("#grabZone")){
+        dragBegin(touch.clientY,true,touch.identifier);
+        return;
+      }
+      if(t && (t.tagName==="INPUT" || t.tagName==="TEXTAREA" || t.tagName==="SELECT")) return;
+      dragBegin(touch.clientY,false,touch.identifier);
+    },{passive:true});
+    sh.addEventListener("touchmove",function(e){
+      var touch=findTouch(e.changedTouches);
+      if(touch) dragMove(touch.clientY,e);
+    },{passive:false});
+    sh.addEventListener("touchend",function(e){
+      if(findTouch(e.changedTouches)) dragEnd(e,false);
+    },{passive:false});
+    sh.addEventListener("touchcancel",function(e){
+      if(findTouch(e.changedTouches)) dragEnd(e,true);
+    },{passive:false});
+  })();
+  /* a finished drag must not also tap whatever was under the finger */
+  document.addEventListener("click",function(e){
+    if(Date.now()<suppressClickUntil){
+      suppressClickUntil=0;
+      e.preventDefault(); e.stopPropagation();
+    }
+  },true);
   function openAdd(preset){
     sheetMode="add"; editingId=null;
     $("sheetTitle").textContent="Add money";
