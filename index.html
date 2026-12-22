@@ -1155,6 +1155,22 @@
   html.splash-done .sparkle{animation:none;opacity:1}
   html.splash-done .gridwrap{opacity:1}
 
+  /* ===== sync: copy a code between the Home Screen app and here ===== */
+  .syncnote{font-size:14.5px;line-height:1.5;color:#333;font-weight:550;margin:0 0 12px;position:relative;z-index:1}
+  .syncnote b{color:#000}
+  .syncbox{
+    width:100%;border:1.5px solid #111;border-radius:16px;background:#e6e6e6;color:#0a0a0a;
+    padding:14px 15px;font-size:13px;line-height:1.45;min-height:76px;resize:vertical;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;position:relative;z-index:1;
+  }
+  .syncbtns{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px;position:relative;z-index:1}
+  .syncbtns .ghostbtn.armed{background:#080808;color:#f2f2f2}
+  .syncstatus{font-size:13.5px;line-height:1.45;font-weight:650;color:#333;margin:11px 2px 2px;min-height:20px;position:relative;z-index:1}
+  html[data-theme="dark"] .syncnote,html[data-theme="dark"] .syncstatus{color:#b5b5b5}
+  html[data-theme="dark"] .syncnote b{color:#fff}
+  html[data-theme="dark"] .syncbox{background:#222;border-color:#dcdcdc;color:#f2f2f2}
+  html[data-theme="dark"] .syncbtns .ghostbtn.armed{background:#f2f2f2;color:#0a0a0a}
+
   /* ===== widget: large quick-track glance =====
      One glance: balance first, then this week, the savings goal,
      and the latest entries. Tapping opens Manage Money to log.
@@ -1435,6 +1451,21 @@
     </div>
     <div class="history" id="history"></div>
   </section>
+
+  <section id="syncSec" aria-label="Sync with the widget">
+    <div class="sechead"><h2>Sync</h2><span class="note">widget + app</span></div>
+    <div class="panel">
+      <p class="syncnote">The widget reads <b>this copy</b> of Manage Money. The Home Screen app keeps its own copy, so logging there won&rsquo;t move the widget by itself. To bring it over: in the Home Screen app open <b>Stats &rarr; Sync</b>, tap <b>copy sync code</b>, then paste it here and import. Easiest of all: tap the widget and log here &mdash; then it updates on its own.</p>
+      <label class="flabel" for="syncBox" style="margin-top:0">Sync code</label>
+      <textarea class="syncbox" id="syncBox" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"
+        placeholder="Paste a sync code here, or tap copy to make one from this copy"></textarea>
+      <div class="syncbtns">
+        <button class="ghostbtn" id="syncCopy">copy sync code</button>
+        <button class="ghostbtn" id="syncImport">import code</button>
+      </div>
+      <p class="syncstatus" id="syncStatus" role="status"></p>
+    </div>
+  </section>
   </div>
 </div>
 
@@ -1647,7 +1678,8 @@
     if(!Array.isArray(list)) return null;
     return list.filter(function(g){ return g && typeof g.target==="number" && g.target>0; })
       .map(function(g,i){ return {
-        id: g.id || ("g"+i+"-"+Math.random().toString(36).slice(2,7)),
+        id: (typeof g.id==="string" && /^[A-Za-z0-9_-]{1,40}$/.test(g.id)) ? g.id
+            : ("g"+i+"-"+Math.random().toString(36).slice(2,7)),
         name: (typeof g.name==="string" && g.name.trim()) ? g.name.trim().slice(0,40) : "Savings goal",
         target: g.target,
         saved: (typeof g.saved==="number" && g.saved>0) ? g.saved : 0
@@ -1742,7 +1774,7 @@
     var lead = x.receipt
       ? '<img class="thumb" src="'+x.receipt+'" alt="" />'
       : '<span class="dot '+x.type+'">'+(x.type==="in"?"+":"−")+'</span>';
-    return '<button class="tx" data-id="'+x.id+'" aria-label="Edit '+esc(title)+' '+money(x.amount)+(x.receipt?', has receipt photo':'')+'">'+
+    return '<button class="tx" data-id="'+esc(x.id)+'" aria-label="Edit '+esc(title)+' '+money(x.amount)+(x.receipt?', has receipt photo':'')+'">'+
       lead+
       '<span class="mid"><span class="name">'+esc(title)+'</span>'+
       '<span class="meta" style="display:block">'+esc(meta)+'</span></span>'+
@@ -2753,8 +2785,8 @@
             '<div class="goalrow-meta"><span><b>'+money(g.saved)+'</b> of <b>'+money(g.target)+'</b></span>'+
             '<span>'+(left<=0 ? "<b>hit it</b>" : "<b>"+money(left)+"</b> to go")+'</span></div>'+
             '<div class="goalrow-btns">'+
-            '<button class="goal-add" data-goaladd="'+g.id+'">+ add</button>'+
-            '<button data-goaledit="'+g.id+'">edit</button></div></div>';
+            '<button class="goal-add" data-goaladd="'+esc(g.id)+'">+ add</button>'+
+            '<button data-goaledit="'+esc(g.id)+'">edit</button></div></div>';
         }).join("") +
         '<button class="newgoal" id="newGoalBtn">+ new goal</button>';
       Array.prototype.forEach.call($("goalWrap").querySelectorAll("[data-goaladd]"),function(b){
@@ -3015,6 +3047,168 @@
     if(mq.addEventListener) mq.addEventListener("change", onScheme);
     else if(mq.addListener) mq.addListener(onScheme);
   }
+
+  /* ---------- sync code + live refresh ----------
+     This copy (inside Muse) and the Home Screen / Vercel copy each
+     keep their own on-device storage, and a static page has no
+     server to sync through — neither copy can read the other.
+     The bridge is a copy-paste code carrying entries, goals, and
+     budgets (receipt photos stay behind; they'd make the code
+     huge). Importing replaces this copy, so the widget — which
+     reads this copy — shows the imported numbers on its next
+     refresh. Within this copy, storage/focus events re-read the
+     saved state so the widget and app never sit on stale numbers. */
+  function syncCode(){
+    var payload = {
+      v:1,
+      tx: state.tx.map(function(t){
+        return { id:t.id, type:t.type, amount:t.amount, category:t.category,
+                 note:t.note||"", date:t.date, created:t.created||0, seq:t.seq||0 };
+      }),
+      goals: state.goals, goal: state.goal, seq: state.seq, budgets: state.budgets
+    };
+    var bytes = new TextEncoder().encode(JSON.stringify(payload));
+    var bin = "";
+    bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+    return "MM1." + btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  }
+  function parseSyncCode(code){
+    code = String(code||"").replace(/\s+/g,"");
+    if(code.indexOf("MM1.")!==0) return null;
+    var b64 = code.slice(4).replace(/-/g,"+").replace(/_/g,"/");
+    while(b64.length % 4) b64 += "=";
+    var bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+    var p = JSON.parse(new TextDecoder().decode(bytes));
+    if(!p || !Array.isArray(p.tx)) return null;
+    var tx = [];
+    p.tx.forEach(function(t,i){
+      if(!t || (t.type!=="in" && t.type!=="out")) return;
+      var amt = Math.round((+t.amount)*100)/100;
+      if(!isFinite(amt) || amt<=0) return;
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(String(t.date||""))) return;
+      tx.push({
+        id: (typeof t.id==="string" && /^[A-Za-z0-9_-]{1,40}$/.test(t.id)) ? t.id : "imp"+i,
+        type: t.type, amount: amt,
+        category: (typeof t.category==="string" && t.category.trim()) ? t.category.trim().slice(0,40) : "Other",
+        note: (typeof t.note==="string") ? t.note.trim().slice(0,80) : "",
+        date: t.date,
+        created: (typeof t.created==="number" && isFinite(t.created)) ? t.created : 0,
+        seq: (typeof t.seq==="number" && isFinite(t.seq)) ? t.seq : i
+      });
+    });
+    var goals = cleanGoals(p.goals);
+    if(!goals) goals = [{ id:"g1", name:"Savings goal",
+      target:(typeof p.goal==="number" && p.goal>0) ? p.goal : 100, saved:0 }];
+    var budgets = {};
+    if(p.budgets && typeof p.budgets==="object"){
+      Object.keys(p.budgets).forEach(function(k){
+        var b = p.budgets[k];
+        if(!/^\d{4}-\d{2}$/.test(k) || !b || typeof b!=="object") return;
+        var plans = {};
+        if(b.plans && typeof b.plans==="object"){
+          Object.keys(b.plans).forEach(function(c){
+            var v = +b.plans[c];
+            if(isFinite(v) && v>=0) plans[c.slice(0,40)] = Math.round(v*100)/100;
+          });
+        }
+        var inc = +b.income;
+        budgets[k] = { income:(isFinite(inc) && inc>=0) ? Math.round(inc*100)/100 : 0, plans:plans };
+      });
+    }
+    var seq = (typeof p.seq==="number" && isFinite(p.seq)) ? p.seq : tx.length;
+    tx.forEach(function(t){ if(t.seq>seq) seq = t.seq; });
+    return { tx:tx, goals:goals, goal:100, seq:seq, budgets:budgets };
+  }
+  var syncArmed = false;
+  function setSyncStatus(msg){ var el = $("syncStatus"); if(el) el.textContent = msg; }
+  if($("syncCopy")){
+    $("syncCopy").addEventListener("click", function(){
+      var code = syncCode();
+      $("syncBox").value = code;
+      syncArmed = false;
+      $("syncImport").textContent = "import code";
+      $("syncImport").classList.remove("armed");
+      var done = function(){ setSyncStatus("Copied — paste it into the other copy's Stats → Sync and tap import. (" +
+        state.tx.length + (state.tx.length===1 ? " entry" : " entries") + ", balance " + money(totals().bal,true) + ")"); };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(code).then(done, function(){
+          $("syncBox").focus(); $("syncBox").select();
+          setSyncStatus("Code is in the box — press and hold to copy it.");
+        });
+      }else{
+        $("syncBox").focus(); $("syncBox").select();
+        setSyncStatus("Code is in the box — press and hold to copy it.");
+      }
+    });
+    $("syncImport").addEventListener("click", function(){
+      var next = null;
+      try{ next = parseSyncCode($("syncBox").value); }catch(e){ next = null; }
+      if(!next){
+        syncArmed = false;
+        this.textContent = "import code"; this.classList.remove("armed");
+        setSyncStatus("That doesn't look like a sync code. Copy it fresh from the other copy and paste the whole thing.");
+        return;
+      }
+      if(!syncArmed){
+        syncArmed = true;
+        this.textContent = "tap again to replace";
+        this.classList.add("armed");
+        var bal = 0;
+        next.tx.forEach(function(t){ bal += t.type==="in" ? t.amount : -t.amount; });
+        setSyncStatus("This replaces what's here with " + next.tx.length +
+          (next.tx.length===1 ? " entry" : " entries") + " (balance " + money(bal,true) +
+          "). Receipt photos here won't carry over. Tap again to do it.");
+        return;
+      }
+      syncArmed = false;
+      this.textContent = "import code"; this.classList.remove("armed");
+      state = next;
+      syncGoal();
+      if(!save()){
+        setSyncStatus("Imported, but this device couldn't save it — free up space, then import again.");
+      }else{
+        setSyncStatus("Synced. Balance is now " + money(totals().bal,true) +
+          " — the widget will show it on its next refresh.");
+      }
+      $("syncBox").value = "";
+      render();
+    });
+    $("syncBox").addEventListener("input", function(){
+      if(syncArmed){
+        syncArmed = false;
+        $("syncImport").textContent = "import code";
+        $("syncImport").classList.remove("armed");
+      }
+    });
+  }
+  /* Re-read saved state whenever another view of this copy may
+     have changed it (logging in the app while the widget page is
+     alive, returning to the tab, bfcache restore). */
+  var lastRaw = null;
+  try{ lastRaw = localStorage.getItem(KEY); }catch(e){}
+  function refreshFromStorage(){
+    var raw = null;
+    try{ raw = localStorage.getItem(KEY); }catch(e){ return; }
+    if(raw === lastRaw) return;
+    lastRaw = raw;
+    state = load();
+    render();
+  }
+  var _save = save;
+  save = function(){
+    var ok = _save();
+    try{ lastRaw = localStorage.getItem(KEY); }catch(e){}
+    return ok;
+  };
+  window.addEventListener("storage", function(e){
+    if(!e.key || e.key === KEY) refreshFromStorage();
+  });
+  window.addEventListener("focus", refreshFromStorage);
+  window.addEventListener("pageshow", refreshFromStorage);
+  document.addEventListener("visibilitychange", function(){
+    if(!document.hidden) refreshFromStorage();
+  });
 
   render();
 })();
